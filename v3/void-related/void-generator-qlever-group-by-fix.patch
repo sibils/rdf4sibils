@@ -1,0 +1,20 @@
+--- a/src/main/java/swiss/sib/swissprot/voidcounter/sparql/IsSourceClassLinkedToTargetClasses.java
++++ b/src/main/java/swiss/sib/swissprot/voidcounter/sparql/IsSourceClassLinkedToTargetClasses.java
+@@ -44,7 +44,7 @@
+ 		targets.forEach(t -> this.targets.put(t.getClazz(), t));
+ 		this.predicatePartition = predicatePartition;
+ 		this.source = source;
+-		this.countLinks = Helper.loadSparqlQuery("count_subjects_with_a_type_and_predicate_to_type", optimizeFor);
++		this.countLinks = Helper.loadSparqlQuery("count_subjects_with_a_type_and_predicate_to_many_types", optimizeFor);
+ 	}
+ 
+ 	@Override
+@@ -81,7 +81,7 @@
+ 				// This is a workaround for a qlever bug where we might not have a binding
+ 				// for the subjects but it should be there
+ 				if (bs.getBinding(SUBJECTS) != null) {
+-					((Literal) bs.getBinding(SUBJECTS).getValue()).longValue();
++					count = ((Literal) bs.getBinding(SUBJECTS).getValue()).longValue();
+ 				}
+ 				IRI targetValue = (IRI) bs.getBinding(TARGET_TYPE).getValue();
+ 				resultMap.put(targetValue, count);
