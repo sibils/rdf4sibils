@@ -343,16 +343,28 @@ class RdfBuilder:
             # the generator queries the build server, see ../qlever/qlever_service.py
             run_env["QLEVER_URL"] = self.ns.platform.get_builder_sparql_service_IRI()
         result = subprocess.run(['bash', void_script], capture_output=True, text=True, env=run_env)
-        if result.returncode == 0:
-            generated_void_ttl = "/".join([self.voidgendir, "void-sibils.ttl"])
-            result = subprocess.run(['cp', generated_void_ttl, self.ttldir], capture_output=True, text=True) 
-        if result.returncode == 0:
-            log_it("INFO", "BUILD_RDF", "void", "succeeded")
-        else:
+        if result.returncode != 0:
             print(result.stdout)
             print(result.stderr)
             log_it("ERROR", "BUILD_RDF", "void", "failed")
             sys.exit(1)
+        generated_void_ttl = "/".join([self.voidgendir, "void-sibils.ttl"])
+        with open(generated_void_ttl, encoding="utf-8") as f: void_ttl = f.read()
+        if self.ns.platform.get_sparql_engine() == "qlever":
+            void_ttl = self.use_public_endpoint_in_void(void_ttl)
+        with open("/".join([self.ttldir, "void-sibils.ttl"]), "w", encoding="utf-8") as f: f.write(void_ttl)
+        log_it("INFO", "BUILD_RDF", "void", "succeeded")
+
+    # - - - - - - - - - - - - - - - - - - - -
+    def use_public_endpoint_in_void(self, void_ttl):
+    # - - - - - - - - - - - - - - - - - - - -
+        # the generator names the server it queried as the service and its endpoint,
+        # the build server is only up during the build: name the public one instead
+        builder = self.ns.platform.get_builder_sparql_service_IRI()
+        public = self.ns.platform.get_public_sparql_service_IRI()
+        for suffix in [">", "#"]:
+            void_ttl = void_ttl.replace("<" + builder + suffix, "<" + public + suffix)
+        return void_ttl
 
 
     # - - - - - - - - - - - - - - - - - - - - 
