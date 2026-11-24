@@ -532,8 +532,6 @@ def describe_iri(iri, format, request):
 def describe_iri_with_qlever(iri, format, request, sparql_service, t0):
     # QLever has no DEFINE: its plain DESCRIBE already follows blank nodes.
     # It only produces Turtle and N-Triples, so rdflib converts to the other RDF formats.
-    if format == RdfFormat.html:
-        return responses.PlainTextResponse("HTML output is not available with QLever yet", status_code=501)
     mimetype = format2mimetype.get(format)
     accept = mimetype if format in (RdfFormat.ttl, RdfFormat.n3) else "text/turtle"
     headers = { "Content-Type": "application/x-www-form-urlencoded" , "Accept" : accept }
@@ -543,7 +541,9 @@ def describe_iri_with_qlever(iri, format, request, sparql_service, t0):
         return responses.PlainTextResponse("SPARQL service error", status_code=502)
     response.encoding = "utf-8"
     content = response.text
-    if accept != mimetype:
+    if format == RdfFormat.html:
+        content = get_describe_html(iri.strip("<>"), content, request.url.path)
+    elif accept != mimetype:
         rdflib_format = "json-ld" if format == RdfFormat.jsonld else "xml"
         content = rdflib.Graph().parse(data=content, format="turtle").serialize(format=rdflib_format)
     log_it("INFO:", "Processed" , request.url, "format", format, duration_since=t0)
@@ -552,11 +552,93 @@ def describe_iri_with_qlever(iri, format, request, sparql_service, t0):
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# HTML view of a DESCRIBE result: one table per subject, the described entity first,
+# then the blank nodes it refers to. Replaces Virtuoso's x-nice-microdata output.
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+def get_short_IRI(iri):
+    for ns in ns_reg.namespaces:
+        if iri.startswith(ns.url): return f"{ns.pfx}:{iri[len(ns.url):]}"
+    return None
+
+
+def get_describe_link(iri):
+    # SIBiLS entities are described by this API, others link to themselves
+    for ns in [ns_reg.sibils, ns_reg.sibilo, ns_reg.sibilt, ns_reg.sibilc]:
+        if iri.startswith(ns.url) and iri != ns.url:
+            return f"/describe/prefixed/entity/{ns.pfx}/{iri[len(ns.url):]}.html"
+    return iri
+
+
+def get_term_node(term, bnode_labels):
+    if isinstance(term, rdflib.BNode):
+        a = html.Element("a", href=f"#{bnode_labels[term]}")
+        a.text = f"_:{bnode_labels[term]}"
+        return a
+    if isinstance(term, rdflib.URIRef):
+        a = html.Element("a", href=get_describe_link(str(term)), title=str(term))
+        a.text = get_short_IRI(str(term)) or str(term)
+        return a
+    span = html.Element("span", {"class": "literal"})
+    span.text = str(term)
+    if term.language:
+        span.tail = f" @{term.language}"
+    elif term.datatype:
+        span.tail = f" ({get_short_IRI(str(term.datatype)) or term.datatype})"
+    return span
+
+
+def get_describe_html(iri, turtle, path):
+    graph = rdflib.Graph().parse(data=turtle, format="turtle")
+    main = rdflib.URIRef(iri)
+    bnodes = sorted({t for t in graph.all_nodes() if isinstance(t, rdflib.BNode)}, key=str)
+    bnode_labels = {b: f"b{i}" for i, b in enumerate(bnodes)}
+    subjects = [main] + [b for b in bnodes if (b, None, None) in graph]
+    subjects += sorted({s for s in graph.subjects() if s != main and not isinstance(s, rdflib.BNode)}, key=str)
+
+    page = html.fromstring("<html><head><meta charset='utf-8'><title></title></head><body><main></main></body></html>")
+    page.find("head/title").text = get_short_IRI(iri) or iri
+    body = page.find("body/main")
+    body.set("style", "padding: 20px 40px; font-family: sans-serif;")
+    h1 = etree.SubElement(body, "h1")
+    h1.text = get_short_IRI(iri) or iri
+    p = etree.SubElement(body, "p")
+    p.text = iri + " - other formats: "
+    base = path[:-len(".html")] if path.endswith(".html") else path
+    for i, fmt in enumerate(["ttl", "n3", "jsonld", "rdf"]):
+        a = etree.SubElement(p, "a", href=f"{base}.{fmt}")
+        a.text = fmt
+        if i < 3: a.tail = ", "
+    if len(graph) == 0:
+        etree.SubElement(body, "p").text = "No triples found for this entity."
+    for subj in subjects:
+        triples = sorted(graph.predicate_objects(subj), key=lambda po: (str(po[0]), str(po[1])))
+        if not triples: continue
+        if subj != main:
+            h2 = etree.SubElement(body, "h2")
+            h2.append(get_term_node(subj, bnode_labels))
+            if isinstance(subj, rdflib.BNode): h2.set("id", bnode_labels[subj])
+        table = etree.SubElement(body, "table", border="1", cellpadding="4", style="border-collapse: collapse;")
+        for pred, obj in triples:
+            tr = etree.SubElement(table, "tr")
+            etree.SubElement(tr, "td").append(get_term_node(pred, bnode_labels))
+            etree.SubElement(tr, "td").append(get_term_node(obj, bnode_labels))
+    htmlBuilder.add_nav_css_link_to_head(page)
+    htmlBuilder.add_nav_node_to_body(page)
+    return html.tostring(page, pretty_print=True, method="html", doctype="<!DOCTYPE html>", encoding="unicode")
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 @app.get("/describe/model" , name="Typical triples found in SIBiLS RDF", tags=["RDF"], response_class=responses.Response, responses={"200":json_type_responses, "400": {"model": ErrorMessage}}, include_in_schema=False)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 async def get_model_description(request:Request):
     t0 = datetime.datetime.now()
     log_it("INFO", f"called describe/model")
+    if platform.get_sparql_engine() == "qlever":
+        # precomputed at build time by rdfbuilder.py MODEL, the query itself runs out of memory
+        model_file = "static/describe-model.json"
+        if not os.path.exists(model_file):
+            return responses.PlainTextResponse("Model description not available", status_code=503)
+        return responses.FileResponse(model_file, media_type="application/sparql-results+json")
     sparql_service = platform.get_private_sparql_service_IRI()
     query = """
         select ?subject_class ?property ?object_type (count(*) as ?triple_count) where {
