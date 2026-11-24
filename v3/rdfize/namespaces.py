@@ -78,6 +78,9 @@ class XsdNamespace(BaseNamespace):
     def escape_string(self, str):
         str = str.replace("\\","\\\\")      # escape backslashes with double backslashes (\ => \\)
         str = str.replace("\"", "\\\"")     # escape double-quotes (" => \")
+        # a raw line end is invalid in a "..." literal; escaped, every literal holds on
+        # one line, in "..." and in """...""" alike, with the same value
+        str = str.replace("\n", "\\n").replace("\r", "\\r")
         return str
     def string(self, str):
         if '"' in str: return self.string3(str) # string datatype with triple quotes allow escape chars like \n \t etc.

@@ -21,3 +21,8 @@ __pycache__/
 v2/serve/static/downloads
 v2/serve/static/sparql
 v2/data_analysis
+.vscode/
+v3/out/
+v3/serve/static/downloads
+v3/serve/static/sparql
+v3/data_analysis

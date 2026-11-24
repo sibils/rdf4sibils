@@ -88,6 +88,11 @@ class ApiPlatform:
         # it is the URL of the sparql service used during ontology building
         # for determining term domains and ranges !!!
         # used on building sparql-editor related pages
+        # with QLever the build uses its own server (build profile, long timeout),
+        # see ../qlever/qlever_service.py
+        if self.get_sparql_engine() == "qlever":
+            port = os.getenv("SIBILS_QLEVER_BUILD_PORT", "7020")
+            return os.getenv("SIBILS_BUILDER_SPARQL_URL", f"http://localhost:{port}")
         return self.platform_dict[self.platform_key]["builder_sparql_IRI"]
 
 
@@ -104,7 +109,11 @@ class ApiPlatform:
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         # it is the private URL of the sparql service !!!
         # internal use for API only
-        return os.getenv("SIBILS_PRIVATE_SPARQL_URL", self.platform_dict[self.platform_key]["private_sparql_IRI"])
+        default = self.platform_dict[self.platform_key]["private_sparql_IRI"]
+        if self.get_sparql_engine() == "qlever":
+            # the public QLever server, reached directly and not through nginx
+            default = f"http://localhost:{os.getenv('SIBILS_QLEVER_PORT', '7019')}"
+        return os.getenv("SIBILS_PRIVATE_SPARQL_URL", default)
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 

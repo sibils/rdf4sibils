@@ -1,4 +1,9 @@
 #!/bin/bash
+#
+# Rebuilds the final QLever index from the existing ttl files and publishes it,
+# without rdfizing or regenerating the ontology, data model or VoID.
+#
+# usage: just-reload-it-all.sh local|test|prod [sample=N]
 
 set -e
 
@@ -13,27 +18,20 @@ echo "platform: $platform"
 this_dir=$(dirname $0)
 cd $this_dir
 
-virt_dir="../virt"
+config_file="../config/$(hostname).config"
+if [ -f "$config_file" ]; then source "$config_file"; fi
+python=${SIBILS_PYTHON:-python}
 
-echo "$(date) - Clearing and reinit'ing virtuoso database"
-python rdfbuilder.py --platform=$platform LOAD_RDF clear
+sample=100
+if [[ "$2" =~ ^sample=([0-9]+)$ ]]; then sample=${BASH_REMATCH[1]}; fi
 
-echo "$(date) - Loading RDF data files into virtuoso"
-python rdfbuilder.py --platform=$platform LOAD_RDF sources
-python rdfbuilder.py --platform=$platform LOAD_RDF terminology
-python rdfbuilder.py --platform=$platform LOAD_RDF medline
-python rdfbuilder.py --platform=$platform LOAD_RDF pmc
-python rdfbuilder.py --platform=$platform LOAD_RDF ontology
-python rdfbuilder.py --platform=$platform LOAD_RDF queries
-python rdfbuilder.py --platform=$platform LOAD_RDF void
+echo "$(date) - Checking ttl files"
+$python validate_ttl.py --sample=$sample
 
+echo "$(date) - Indexing everything"
+$python ../qlever/qlever_service.py index final --sample=$sample
 
-echo "$(date) - Performing a vistuoso checkpoint and restarting virtuoso"
-$virt_dir/sparql_service.sh stop
-sleep 10
-$virt_dir/sparql_service.sh start
-sleep 10
+echo "$(date) - Publishing the new index on the public server"
+$python ../qlever/qlever_service.py publish --sample=$sample
 
 echo "$(date) - end"
-
-

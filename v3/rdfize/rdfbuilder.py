@@ -18,7 +18,7 @@ from rdf_utils import TripleList
 from ontology_builder import OntologyBuilder
 from queries_utils import QueryFileReader, Query
 from datamodel_builder import DataModelBuilder
-
+from build_paths import in_sample, out_root, check_sample_pct, SIBILS_GRAPH
 
 
 #-------------------------------------------------
@@ -26,11 +26,13 @@ class RdfBuilder:
 #-------------------------------------------------
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-    def __init__(self, ns: NamespaceRegistry): 
+    def __init__(self, ns: NamespaceRegistry, sample_pct=100):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         self.ns = ns
+        self.sample_pct = sample_pct
         self.voidgendir = "../../../sibils-void-generator"
-        self.ttldir = "../out/ttl"
+        self.outdir = out_root(sample_pct)
+        self.ttldir = self.outdir + "/ttl"
         self.fetchdir = "../out/fetch"
         self.termidir = "../out/terminologies"
         self.src_rdfizer = SourceRdfizer(self.ns)
@@ -86,18 +88,17 @@ class RdfBuilder:
     # reads pmc and medline publis (json.gz files) that were fetched earlier in the pipeline
     # and extracts terminology concepts cited in publi annotations
     # - - - - - - - - - - - - - - - - - - - - 
-    def get_terminologies_with_cited_concepts(self, sample_only=False):
+    def get_terminologies_with_cited_concepts(self):
     # - - - - - - - - - - - - - - - - - - - - 
         gz_files = list()
         for datadir in ["medline", "pmc"]:
             directory = Path("/".join([self.fetchdir, datadir]))
-            gz_files.extend(list(directory.rglob('*.gz')))
+            gz_files.extend([f for f in directory.rglob('*.json.gz') if in_sample(f, self.sample_pct)])
         terminologies = dict()
         count = 0
-        log_it("Reading cited concepts in publication json files")
+        log_it(f"Reading cited concepts in publication json files (sample: {self.sample_pct}%)")
         for file in gz_files:
             count += 1
-            if sample_only and count > 11000: break
             if count % 1000 == 0: log_it(f"Getting cited concepts in file {count} / {len(gz_files)}...")
             stream = open(file, 'rb')
             gzipped_data = stream.read()
@@ -190,7 +191,7 @@ class RdfBuilder:
     # - - - - - - - - - - - - - - - - - - - - 
     def write_ttl_for_terminologies(self):
     # - - - - - - - - - - - - - - - - - - - - 
-        terminologies = self.get_terminologies_with_cited_concepts(sample_only=False)
+        terminologies = self.get_terminologies_with_cited_concepts()
         termi2file = self.get_terminology_file_dictionary()
         term2meta = self.get_terminology_metadata_dictionary()
 
@@ -262,10 +263,10 @@ class RdfBuilder:
         basedir = self.fetchdir + "/medline"
         for root, dirs, files in os.walk(basedir):
             for file in files: 
-                if file.endswith("json.gz"):
+                if file.endswith("json.gz") and in_sample(file, self.sample_pct):
                     filenames.append(root + "/" + file)
         filenames.sort()
-        log_it(f"INFO, retrieved {len(filenames)} json.gz medline file names to be rdfized")
+        log_it(f"INFO, retrieved {len(filenames)} json.gz medline file names to be rdfized (sample: {self.sample_pct}%)")
         return filenames
     
 
@@ -277,10 +278,10 @@ class RdfBuilder:
         basedir = self.fetchdir + "/pmc"
         for root, dirs, files in os.walk(basedir):
             for file in files: 
-                if file.endswith("json.gz"):
+                if file.endswith("json.gz") and in_sample(file, self.sample_pct):
                     filenames.append(root + "/" + file)
         filenames.sort()
-        log_it(f"INFO, retrieved {len(filenames)} json.gz pmc file names to be rdfized")
+        log_it(f"INFO, retrieved {len(filenames)} json.gz pmc file names to be rdfized (sample: {self.sample_pct}%)")
         return filenames
     
 
@@ -337,7 +338,11 @@ class RdfBuilder:
     # - - - - - - - - - - - - - - - - - - - - 
         log_it("INFO", "BUILD_RDF", "void", "starting...")
         void_script = "/".join([self.voidgendir, "doit-sibils.sh"])
-        result = subprocess.run(['bash', void_script], capture_output=True, text=True) 
+        run_env = dict(os.environ)
+        if self.ns.platform.get_sparql_engine() == "qlever":
+            # the generator queries the build server, see ../qlever/qlever_service.py
+            run_env["QLEVER_URL"] = self.ns.platform.get_builder_sparql_service_IRI()
+        result = subprocess.run(['bash', void_script], capture_output=True, text=True, env=run_env)
         if result.returncode == 0:
             generated_void_ttl = "/".join([self.voidgendir, "void-sibils.ttl"])
             result = subprocess.run(['cp', generated_void_ttl, self.ttldir], capture_output=True, text=True) 
@@ -347,21 +352,7 @@ class RdfBuilder:
             print(result.stdout)
             print(result.stderr)
             log_it("ERROR", "BUILD_RDF", "void", "failed")
-
-
-    # - - - - - - - - - - - - - - - - - - - - 
-    def save_virtuoso_isql_setup_file(self, output_file):
-    # - - - - - - - - - - - - - - - - - - - - 
-        lines = []
-        lines.append("""grant select on "DB.DBA.SPARQL_SINV_2" to "SPARQL";""")
-        lines.append("""grant execute on "DB.DBA.SPARQL_SINV_IMP" to "SPARQL";""")
-        lines.append("""GRANT SPARQL_SPONGE TO "SPARQL";""")
-        lines.append("""GRANT EXECUTE ON DB.DBA.L_O_LOOK TO "SPARQL";""")
-        for a_ns in self.ns.namespaces:
-            lines.append(a_ns.getSQLforVirtuoso())
-        f_out = open(output_file, "w")
-        for line in lines: f_out.write(line + "\n")
-        f_out.close()
+            sys.exit(1)
 
 
     # - - - - - - - - - - - - - - - - - - - - 
@@ -401,17 +392,25 @@ if __name__ == '__main__':
     parser.add_option(
         "-p", "--platform", action="store", type="string", dest="platform_key", default="(none)",
         help="API platform key: test,prod, or local")
+    parser.add_option(
+        "-s", "--sample", action="store", type="int", dest="sample_pct", default=100,
+        help="percentage of publications to rdfize, output goes to ../out/sample-N (default 100: everything, in ../out)")
 
     (options, args) = parser.parse_args()
 
     platform_key = options.platform_key.lower()
+    try:
+        sample_pct = check_sample_pct(options.sample_pct)
+    except ValueError as e:
+        sys.exit(str(e))
     if platform_key not in ["local", "test", "prod"]: 
         sys.exit("Invalid --platform option, expected local, test, or prod")
 
-    usage = "Invalid arg1, expected BUILD_RDF, LOAD_RDF, MODEL, STATIC_PAGES" 
+    # loading into the store is done by ../qlever/qlever_service.py, see do-rdfize.sh
+    usage = "Invalid arg1, expected BUILD_RDF, MODEL, STATIC_PAGES" 
     if len(args) < 1: sys.exit(usage)
 
-    if args[0] not in [ "BUILD_RDF", "LOAD_RDF", "MODEL", "STATIC_PAGES" ]: 
+    if args[0] not in [ "BUILD_RDF", "MODEL", "STATIC_PAGES" ]: 
         sys.exit(usage)
 
 
@@ -423,7 +422,7 @@ if __name__ == '__main__':
 
         platform = ApiPlatform(platform_key)
         ns = NamespaceRegistry(platform)
-        builder = RdfBuilder(ns)
+        builder = RdfBuilder(ns, sample_pct)
 
         if args[1] == "pmc": 
             builder.write_ttl_gz_files_for_pmc()
@@ -444,61 +443,20 @@ if __name__ == '__main__':
             builder.write_ttl_file_for_void()
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-    elif args[0]=="LOAD_RDF":
-    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-        if len(args) < 2 or args[1] not in ["clear", "pmc", "medline", "terminology", "sources", "ontology", "void", "queries"]:
-            sys.exit("Invalid arg2, expected clear, pmc, medline, terminology, sources, ontology, void, queries")
-
-        platform = ApiPlatform(platform_key)
-        ns = NamespaceRegistry(platform)
-        builder = RdfBuilder(ns)
-        result = None
-
-        if args[1] == "clear": 
-            # clear the virtuoso database
-            result = subprocess.run(['bash', '../virt/sparql_service.sh', 'clear'], capture_output=True, text=True) 
-            if result.returncode == 0:
-                # generate and load virtuoso setup file
-                builder.save_virtuoso_isql_setup_file('../virt/virtuoso_setup.sql')
-                result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'setup'], capture_output=True, text=True) 
-
-        elif args[1] == "pmc": 
-            result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'data_pmc', 'no_checkpoint'], capture_output=True, text=True) 
-        elif args[1] == "medline": 
-            result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'data_medline', 'no_checkpoint'], capture_output=True, text=True) 
-        elif args[1] == "terminology": 
-            result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'termino', 'no_checkpoint'], capture_output=True, text=True) 
-            if result: result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'concept', 'no_checkpoint'], capture_output=True, text=True) 
-        elif args[1] == "sources": 
-            result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'citing-sources', 'no_checkpoint'], capture_output=True, text=True) 
-        elif args[1] == "ontology": 
-            result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'onto', 'no_checkpoint'], capture_output=True, text=True) 
-        elif args[1] == "void": 
-            result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'void', 'no_checkpoint'], capture_output=True, text=True) 
-        elif args[1] == "queries": 
-            result = subprocess.run(['bash', '../virt/load_ttl_files.sh', 'queries', 'no_checkpoint'], capture_output=True, text=True) 
-
-        if result.returncode == 0:
-            log_it("INFO", "LOAD_RDF", args[1], "succeeded")
-        else:
-            print(result.stdout)
-            print(result.stderr)
-            log_it("ERROR", "LOAD_RDF", args[1], "failed")
-            sys.exit(1)
-
-
-    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     elif args[0]=="MODEL":
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         #
         # create json file containing sibils RDF data model
         #
-        fileout = "../serve/static/datamodel.json"
+        # a sample build must not replace the data model served by the API
+        fileout = "../serve/static/datamodel.json" if sample_pct >= 100 else out_root(sample_pct) + "/datamodel.json"
         log_it("INFO:", f"serializing SIBiLS RDF data model to: {fileout}")        
         platform = ApiPlatform(platform_key)
         builder = DataModelBuilder(platform.get_builder_sparql_service_IRI())
         builder.retrieve_and_save_model(fileout)
         log_it("INFO:", f"serialized SIBiLS RDF data model to: {fileout}")
+        # served by /describe/model
+        builder.retrieve_and_save_describe_model(os.path.join(os.path.dirname(fileout), "describe-model.json"))
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 

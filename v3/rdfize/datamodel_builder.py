@@ -114,7 +114,7 @@ class DataModelBuilder:
         #   distinct value instead of one row per triple, otherwise it runs out of memory
         # - Virtuoso needs the plain form: it silently returns too low counts for the
         #   aggregate first form, i.e. 52,001,528 instead of 115,333,426 for oa:hasTarget
-        def type_count_query(pattern, node):
+        def type_count_query(pattern, node, fallback="xsd:anyURI"):
             if engine == "qlever":
                 where = f"""{{ select ?{node} (count(*) as ?n) where {{ {pattern} }} group by ?{node} }}"""
                 total = "sum(?n)"
@@ -126,13 +126,22 @@ class DataModelBuilder:
             select ?node_type ({total} as ?triple_count) where {{
             {where}
             optional {{?{node} a ?{node}_class }}
-            bind(coalesce(?{node}_class, datatype(?{node}), xsd:anyURI) as ?node_type)
+            bind(coalesce(?{node}_class, datatype(?{node}), {fallback}) as ?node_type)
             }}
             group by ?node_type
             order by ?node_type
             """
 
         self.class_use_query = type_count_query("?s a <$class_long_IRI> . ?s <$prop_long_IRI> ?o", "o")
+
+        # /describe/model: the same counts for every class found in the data, with the
+        # types of the original query (object class, else datatype, else "IRI")
+        self.data_class_query = """
+            select ?subject_class where { ?s a ?subject_class }
+            group by ?subject_class
+            order by ?subject_class
+        """
+        self.describe_use_query = type_count_query("?s a <$class_long_IRI> . ?s <$prop_long_IRI> ?o", "o", fallback="'IRI'")
 
         self.prop_use_queries = {
             "count": """
@@ -299,6 +308,45 @@ class DataModelBuilder:
         f_out = open(jsonfile, "w", encoding="utf-8")
         json.dump(data, f_out, indent=2, ensure_ascii=False)
         f_out.close()
+
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    # Precomputes the answer of /describe/model, i.e. of
+    #   select ?subject_class ?property ?object_type (count(*) as ?triple_count)
+    #   where { ?s ?property ?o . ?s a ?subject_class . optional {?o a ?o_class}
+    #           bind(coalesce(?o_class, datatype(?o), 'IRI') as ?object_type) }
+    #   group by ?subject_class ?property ?object_type
+    # which no store answers in reasonable time and memory on the whole data.
+    # It's split into one query per class and property, as for the data model,
+    # and saved as application/sparql-results+json.
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def retrieve_and_save_describe_model(self, jsonfile):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        t0 = datetime.datetime.now()
+        bindings = list()
+        classes = self.run_class_use_query(self.data_class_query)
+        for class_row in classes:
+            class_IRI = class_row["subject_class"]["value"]
+            if class_row["subject_class"]["type"] != "uri": continue
+            log_it("INFO", f"querying /describe/model counts for {class_IRI}")
+            prop_rows = self.run_class_use_query(self.class_prop_query.replace("$class_long_IRI", class_IRI))
+            for prop_row in prop_rows:
+                prop_IRI = prop_row["property"]["value"]
+                query = self.describe_use_query.replace("$class_long_IRI", class_IRI).replace("$prop_long_IRI", prop_IRI)
+                for row in self.run_class_use_query(query):
+                    bindings.append({
+                        "subject_class": class_row["subject_class"],
+                        "property": prop_row["property"],
+                        "object_type": row["node_type"],
+                        "triple_count": {"type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                                         "value": row["triple_count"]["value"]}})
+        bindings.sort(key=lambda b: (b["subject_class"]["value"], b["property"]["value"], b["object_type"]["value"]))
+        data = {"head": {"vars": ["subject_class", "property", "object_type", "triple_count"]},
+                "results": {"bindings": bindings}}
+        with open(jsonfile, "w", encoding="utf-8") as f_out:
+            json.dump(data, f_out, ensure_ascii=False)
+        log_it("INFO", f"saved {len(bindings)} /describe/model rows for {len(classes)} classes in {jsonfile}", duration_since=t0)
 
 
 
