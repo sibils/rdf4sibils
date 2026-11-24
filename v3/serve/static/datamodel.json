@@ -2,7 +2,7 @@
   "entities": {
     "deo:Caption": {
       "tag": "class",
-      "count": 285081,
+      "count": 284458,
       "definition": [
         "deo:Caption | rdf:type | owl:Class",
         "deo:Caption | rdfs:comment | Caption of a text box.",
@@ -11,17 +11,17 @@
         "deo:Caption | rdfs:subClassOf | deo:DiscourseElement"
       ],
       "usage": [
-        "deo:Caption | po:contains | doco:Sentence | 2122097",
-        "deo:Caption | rdf:type | owl:Class | 285081",
-        "deo:Caption | cnt:chars | xsd:string | 14200",
-        "doco:CaptionedBox | dcterms:hasPart | deo:Caption | 14200",
-        "doco:FigureBox | dcterms:hasPart | deo:Caption | 235278",
-        "doco:TableBox | dcterms:hasPart | deo:Caption | 35603"
+        "deo:Caption | po:contains | doco:Sentence | 2118456",
+        "deo:Caption | rdf:type | owl:Class | 284458",
+        "deo:Caption | cnt:chars | xsd:string | 14173",
+        "doco:CaptionedBox | dcterms:hasPart | deo:Caption | 14173",
+        "doco:FigureBox | dcterms:hasPart | deo:Caption | 234789",
+        "doco:TableBox | dcterms:hasPart | deo:Caption | 35496"
       ]
     },
     "deo:DiscourseElement": {
       "tag": "class",
-      "count": 104723,
+      "count": 104592,
       "definition": [
         "deo:Caption | rdfs:subClassOf | deo:DiscourseElement",
         "deo:DiscourseElement | rdf:type | owl:Class",
@@ -58,19 +58,19 @@
         "sibilo:ordinal | rdfs:domain | deo:DiscourseElement"
       ],
       "usage": [
-        "deo:DiscourseElement | po:contains | doco:Sentence | 354137",
-        "deo:DiscourseElement | rdf:type | owl:Class | 104723",
+        "deo:DiscourseElement | po:contains | doco:Sentence | 353616",
+        "deo:DiscourseElement | rdf:type | owl:Class | 104592",
         "doco:Appendix | po:contains | deo:DiscourseElement | 64",
-        "doco:BackMatter | po:contains | deo:DiscourseElement | 75784",
+        "doco:BackMatter | po:contains | deo:DiscourseElement | 75654",
         "doco:BodyMatter | po:contains | deo:DiscourseElement | 2",
         "doco:CaptionedBox | po:contains | deo:DiscourseElement | 2",
-        "doco:Section | po:contains | deo:DiscourseElement | 28861",
+        "doco:Section | po:contains | deo:DiscourseElement | 28860",
         "sibilo:FloatMatter | po:contains | deo:DiscourseElement | 10"
       ]
     },
     "doco:Abstract": {
       "tag": "class",
-      "count": 288979,
+      "count": 288896,
       "definition": [
         "doco:Abstract | rdf:type | owl:Class",
         "doco:Abstract | rdfs:comment | Abstract as a part of a publication (or fabio:Expression). A brief summary of a book, a research article, thesis, review, conference proceeding or any in-depth analysis of a particular subject or discipline, the purpose of which is to help the reader quickly ascertain the publication's purpose.",
@@ -81,13 +81,13 @@
       "usage": [
         "doco:Abstract | dcterms:hasPart | doco:SectionLabel | 254064",
         "doco:Abstract | po:contains | doco:FigureBox | 35",
-        "doco:Abstract | po:contains | doco:Paragraph | 285816",
-        "doco:Abstract | po:contains | doco:Section | 16829",
+        "doco:Abstract | po:contains | doco:Paragraph | 285766",
+        "doco:Abstract | po:contains | doco:Section | 16727",
         "doco:Abstract | po:contains | doco:TableBox | 1",
         "doco:Abstract | po:contains | sibilo:ListItemBlock | 278",
-        "doco:Abstract | rdf:type | owl:Class | 288979",
+        "doco:Abstract | rdf:type | owl:Class | 288896",
         "doco:BodyMatter | po:contains | doco:Abstract | 249349",
-        "doco:FrontMatter | po:contains | doco:Abstract | 39630"
+        "doco:FrontMatter | po:contains | doco:Abstract | 39547"
       ]
     },
     "doco:Appendix": {
@@ -119,7 +119,7 @@
     },
     "doco:BackMatter": {
       "tag": "class",
-      "count": 38516,
+      "count": 38433,
       "definition": [
         "doco:BackMatter | rdf:type | owl:Class",
         "doco:BackMatter | rdfs:comment | The final principle part of a document, in which is usually found the bibliography, index, appendixes, etc.",
@@ -128,24 +128,24 @@
         "doco:BackMatter | rdfs:subClassOf | deo:DiscourseElement"
       ],
       "usage": [
-        "doco:BackMatter | po:contains | deo:DiscourseElement | 75784",
+        "doco:BackMatter | po:contains | deo:DiscourseElement | 75654",
         "doco:BackMatter | po:contains | doco:Appendix | 2095",
         "doco:BackMatter | po:contains | doco:CaptionedBox | 721",
-        "doco:BackMatter | po:contains | doco:ListOfReferences | 29867",
-        "doco:BackMatter | po:contains | doco:Section | 42727",
-        "doco:BackMatter | rdf:type | owl:Class | 38516",
+        "doco:BackMatter | po:contains | doco:ListOfReferences | 29785",
+        "doco:BackMatter | po:contains | doco:Section | 42689",
+        "doco:BackMatter | rdf:type | owl:Class | 38433",
         "fabio:Abstract | po:contains | doco:BackMatter | 7",
         "fabio:Addendum | po:contains | doco:BackMatter | 6",
         "fabio:Article | po:contains | doco:BackMatter | 5",
         "fabio:BriefReport | po:contains | doco:BackMatter | 616",
         "fabio:Editorial | po:contains | doco:BackMatter | 3",
         "fabio:Expression | po:contains | doco:BackMatter | 182",
-        "fabio:JournalArticle | po:contains | doco:BackMatter | 37110",
+        "fabio:JournalArticle | po:contains | doco:BackMatter | 37029",
         "fabio:Letter | po:contains | doco:BackMatter | 125",
         "fabio:NewsItem | po:contains | doco:BackMatter | 1",
         "fabio:RapidCommunication | po:contains | doco:BackMatter | 29",
         "fabio:ReportDocument | po:contains | doco:BackMatter | 165",
-        "fabio:ReviewArticle | po:contains | doco:BackMatter | 267"
+        "fabio:ReviewArticle | po:contains | doco:BackMatter | 265"
       ]
     },
     "doco:BlockQuotation": {
@@ -167,7 +167,7 @@
     },
     "doco:BodyMatter": {
       "tag": "class",
-      "count": 299176,
+      "count": 299093,
       "definition": [
         "doco:BodyMatter | rdf:type | owl:Class",
         "doco:BodyMatter | rdfs:comment | The central principle part of a document, that contains the real content. It may be subdivided hierarchically by the use of chapters and sections.",
@@ -179,17 +179,17 @@
         "doco:BodyMatter | po:contains | deo:DiscourseElement | 2",
         "doco:BodyMatter | po:contains | doco:Abstract | 249349",
         "doco:BodyMatter | po:contains | doco:BlockQuotation | 3",
-        "doco:BodyMatter | po:contains | doco:CaptionedBox | 11126",
+        "doco:BodyMatter | po:contains | doco:CaptionedBox | 11099",
         "doco:BodyMatter | po:contains | doco:FigureBox | 961",
         "doco:BodyMatter | po:contains | doco:Glossary | 131",
-        "doco:BodyMatter | po:contains | doco:Paragraph | 42717",
-        "doco:BodyMatter | po:contains | doco:Section | 960961",
+        "doco:BodyMatter | po:contains | doco:Paragraph | 42714",
+        "doco:BodyMatter | po:contains | doco:Section | 960530",
         "doco:BodyMatter | po:contains | doco:Table | 1",
         "doco:BodyMatter | po:contains | doco:TableBox | 158",
         "doco:BodyMatter | po:contains | doco:TextBox | 30",
         "doco:BodyMatter | po:contains | sibilo:ListItemBlock | 135",
         "doco:BodyMatter | po:contains | sibilo:ObjectIdBlock | 1",
-        "doco:BodyMatter | rdf:type | owl:Class | 299176",
+        "doco:BodyMatter | rdf:type | owl:Class | 299093",
         "fabio:Abstract | po:contains | doco:BodyMatter | 578",
         "fabio:Addendum | po:contains | doco:BodyMatter | 6",
         "fabio:Article | po:contains | doco:BodyMatter | 52",
@@ -197,18 +197,18 @@
         "fabio:Comment | po:contains | doco:BodyMatter | 163",
         "fabio:Editorial | po:contains | doco:BodyMatter | 24",
         "fabio:Expression | po:contains | doco:BodyMatter | 262",
-        "fabio:JournalArticle | po:contains | doco:BodyMatter | 254981",
+        "fabio:JournalArticle | po:contains | doco:BodyMatter | 254900",
         "fabio:LectureNotes | po:contains | doco:BodyMatter | 4",
         "fabio:Letter | po:contains | doco:BodyMatter | 1237",
         "fabio:NewsItem | po:contains | doco:BodyMatter | 19",
         "fabio:RapidCommunication | po:contains | doco:BodyMatter | 29",
         "fabio:ReportDocument | po:contains | doco:BodyMatter | 40973",
-        "fabio:ReviewArticle | po:contains | doco:BodyMatter | 269"
+        "fabio:ReviewArticle | po:contains | doco:BodyMatter | 267"
       ]
     },
     "doco:CaptionedBox": {
       "tag": "class",
-      "count": 14200,
+      "count": 14173,
       "definition": [
         "doco:CaptionedBox | rdf:type | owl:Class",
         "doco:CaptionedBox | rdfs:comment | A rectangle space within a page that contains an object and its related caption.",
@@ -218,25 +218,25 @@
       ],
       "usage": [
         "doco:BackMatter | po:contains | doco:CaptionedBox | 721",
-        "doco:BodyMatter | po:contains | doco:CaptionedBox | 11126",
-        "doco:CaptionedBox | dcterms:hasPart | deo:Caption | 14200",
-        "doco:CaptionedBox | dcterms:hasPart | doco:SectionLabel | 11932",
+        "doco:BodyMatter | po:contains | doco:CaptionedBox | 11099",
+        "doco:CaptionedBox | dcterms:hasPart | deo:Caption | 14173",
+        "doco:CaptionedBox | dcterms:hasPart | doco:SectionLabel | 11905",
         "doco:CaptionedBox | po:contains | deo:DiscourseElement | 2",
         "doco:CaptionedBox | po:contains | doco:FigureBox | 35",
         "doco:CaptionedBox | po:contains | doco:Paragraph | 4158",
-        "doco:CaptionedBox | po:contains | doco:Section | 498",
+        "doco:CaptionedBox | po:contains | doco:Section | 491",
         "doco:CaptionedBox | po:contains | doco:TableBox | 14",
         "doco:CaptionedBox | po:contains | sibilo:ListItemBlock | 6844",
-        "doco:CaptionedBox | po:contains | sibilo:MediaBlock | 39025",
+        "doco:CaptionedBox | po:contains | sibilo:MediaBlock | 38912",
         "doco:CaptionedBox | po:contains | sibilo:ObjectIdBlock | 910",
-        "doco:CaptionedBox | rdf:type | owl:Class | 14200",
+        "doco:CaptionedBox | rdf:type | owl:Class | 14173",
         "doco:Section | po:contains | doco:CaptionedBox | 268",
         "sibilo:FloatMatter | po:contains | doco:CaptionedBox | 2085"
       ]
     },
     "doco:FigureBox": {
       "tag": "class",
-      "count": 236432,
+      "count": 235943,
       "definition": [
         "doco:FigureBox | rdf:type | owl:Class",
         "doco:FigureBox | rdfs:comment | A space within a document that contains a figure and its caption.",
@@ -249,17 +249,17 @@
         "doco:Appendix | po:contains | doco:FigureBox | 110",
         "doco:BodyMatter | po:contains | doco:FigureBox | 961",
         "doco:CaptionedBox | po:contains | doco:FigureBox | 35",
-        "doco:FigureBox | dcterms:hasPart | deo:Caption | 235278",
-        "doco:FigureBox | dcterms:hasPart | doco:Label | 235564",
-        "doco:FigureBox | rdf:type | owl:Class | 236432",
-        "doco:FigureBox | rdfs:seeAlso | xsd:anyURI | 236432",
-        "doco:Section | po:contains | doco:FigureBox | 159005",
-        "sibilo:FloatMatter | po:contains | doco:FigureBox | 76286"
+        "doco:FigureBox | dcterms:hasPart | deo:Caption | 234789",
+        "doco:FigureBox | dcterms:hasPart | doco:Label | 235075",
+        "doco:FigureBox | rdf:type | owl:Class | 235943",
+        "doco:FigureBox | rdfs:seeAlso | xsd:anyURI | 235943",
+        "doco:Section | po:contains | doco:FigureBox | 158525",
+        "sibilo:FloatMatter | po:contains | doco:FigureBox | 76277"
       ]
     },
     "doco:FrontMatter": {
       "tag": "class",
-      "count": 300767,
+      "count": 300684,
       "definition": [
         "doco:FrontMatter | rdf:type | owl:Class",
         "doco:FrontMatter | rdfs:comment | The initial principle part of a document, usually containing self-referential metadata. In a book, this typically includes its title, authors, publisher, publication date, ISBN and copyright declaration, together with the preface, foreword, table of content, etc. In a journal article, the front matter is normally restricted to the title, authors and the authors' affiliation details, although the latter may alternatively be included in a footnote or the back matter. In books, the front matter pages may be numbered in lowercase Roman numerals.",
@@ -268,11 +268,11 @@
         "doco:FrontMatter | rdfs:subClassOf | deo:DiscourseElement"
       ],
       "usage": [
-        "doco:FrontMatter | po:contains | doco:Abstract | 39630",
+        "doco:FrontMatter | po:contains | doco:Abstract | 39547",
         "doco:FrontMatter | po:contains | doco:ListOfAuthors | 260582",
         "doco:FrontMatter | po:contains | doco:ListOfOrganizations | 238830",
-        "doco:FrontMatter | po:contains | doco:Title | 300767",
-        "doco:FrontMatter | rdf:type | owl:Class | 300767",
+        "doco:FrontMatter | po:contains | doco:Title | 300684",
+        "doco:FrontMatter | rdf:type | owl:Class | 300684",
         "fabio:Abstract | po:contains | doco:FrontMatter | 580",
         "fabio:Addendum | po:contains | doco:FrontMatter | 6",
         "fabio:Article | po:contains | doco:FrontMatter | 56",
@@ -280,13 +280,13 @@
         "fabio:Comment | po:contains | doco:FrontMatter | 163",
         "fabio:Editorial | po:contains | doco:FrontMatter | 24",
         "fabio:Expression | po:contains | doco:FrontMatter | 268",
-        "fabio:JournalArticle | po:contains | doco:FrontMatter | 256514",
+        "fabio:JournalArticle | po:contains | doco:FrontMatter | 256433",
         "fabio:LectureNotes | po:contains | doco:FrontMatter | 4",
         "fabio:Letter | po:contains | doco:FrontMatter | 1238",
         "fabio:NewsItem | po:contains | doco:FrontMatter | 19",
         "fabio:RapidCommunication | po:contains | doco:FrontMatter | 29",
         "fabio:ReportDocument | po:contains | doco:FrontMatter | 40973",
-        "fabio:ReviewArticle | po:contains | doco:FrontMatter | 274"
+        "fabio:ReviewArticle | po:contains | doco:FrontMatter | 272"
       ]
     },
     "doco:Glossary": {
@@ -308,7 +308,7 @@
     },
     "doco:Label": {
       "tag": "class",
-      "count": 509985,
+      "count": 509389,
       "definition": [
         "doco:Label | rdf:type | owl:Class",
         "doco:Label | rdfs:comment | A block containing text, that may include a number (e.g., \"Chapter Three\", \"3.2\", \"Figure 1\", \"Table\"), used to identify an item within the document, for example a chapter, a figure, a section or a table.",
@@ -317,12 +317,12 @@
         "doco:Label | rdfs:subClassOf | deo:DiscourseElement"
       ],
       "usage": [
-        "doco:FigureBox | dcterms:hasPart | doco:Label | 235564",
-        "doco:Label | rdf:type | owl:Class | 509985",
-        "doco:Label | cnt:chars | xsd:string | 509985",
+        "doco:FigureBox | dcterms:hasPart | doco:Label | 235075",
+        "doco:Label | rdf:type | owl:Class | 509389",
+        "doco:Label | cnt:chars | xsd:string | 509389",
         "doco:Label | sibilo:ordinal | xsd:integer | 238830",
         "doco:ListOfOrganizations | dcterms:hasPart | doco:Label | 238830",
-        "doco:TableBox | dcterms:hasPart | doco:Label | 35591"
+        "doco:TableBox | dcterms:hasPart | doco:Label | 35484"
       ]
     },
     "doco:List": {
@@ -391,7 +391,7 @@
     },
     "doco:ListOfReferences": {
       "tag": "class",
-      "count": 38842,
+      "count": 38759,
       "definition": [
         "doco:ListOfReferences | rdf:type | owl:Class",
         "doco:ListOfReferences | rdfs:comment | A list of items each representing a reference to a specific part of the same document, or to another publication.",
@@ -401,14 +401,14 @@
       ],
       "usage": [
         "doco:Appendix | po:contains | doco:ListOfReferences | 1",
-        "doco:BackMatter | po:contains | doco:ListOfReferences | 29867",
-        "doco:ListOfReferences | rdf:type | owl:Class | 38842",
-        "doco:Section | po:contains | doco:ListOfReferences | 8974"
+        "doco:BackMatter | po:contains | doco:ListOfReferences | 29785",
+        "doco:ListOfReferences | rdf:type | owl:Class | 38759",
+        "doco:Section | po:contains | doco:ListOfReferences | 8973"
       ]
     },
     "doco:Paragraph": {
       "tag": "class",
-      "count": 1953869,
+      "count": 1950720,
       "definition": [
         "doco:Paragraph | rdf:type | owl:Class",
         "doco:Paragraph | rdfs:comment | A self-contained unit of discourse that deals with a particular point or idea. Paragraphs contains one or more sentences. The start of a paragraph is indicated by beginning on a new line, which may be indented or separated by a small vertical space by the preceding paragraph.",
@@ -417,20 +417,20 @@
         "doco:Paragraph | rdfs:subClassOf | deo:DiscourseElement"
       ],
       "usage": [
-        "doco:Abstract | po:contains | doco:Paragraph | 285816",
+        "doco:Abstract | po:contains | doco:Paragraph | 285766",
         "doco:Appendix | po:contains | doco:Paragraph | 2251",
-        "doco:BodyMatter | po:contains | doco:Paragraph | 42717",
+        "doco:BodyMatter | po:contains | doco:Paragraph | 42714",
         "doco:CaptionedBox | po:contains | doco:Paragraph | 4158",
-        "doco:Paragraph | po:contains | doco:Sentence | 10375211",
-        "doco:Paragraph | rdf:type | owl:Class | 1953869",
-        "doco:Section | po:contains | doco:Paragraph | 1317894",
+        "doco:Paragraph | po:contains | doco:Sentence | 10357860",
+        "doco:Paragraph | rdf:type | owl:Class | 1950720",
+        "doco:Section | po:contains | doco:Paragraph | 1314881",
         "doco:TextBox | po:contains | doco:Paragraph | 266",
-        "doco:Title | po:contains | doco:Paragraph | 300767"
+        "doco:Title | po:contains | doco:Paragraph | 300684"
       ]
     },
     "doco:Section": {
       "tag": "class",
-      "count": 1581941,
+      "count": 1580312,
       "definition": [
         "doco:Section | rdf:type | owl:Class",
         "doco:Section | rdfs:comment | A logical division of the text, usually numbered and/or titled, which may contain subsections.",
@@ -439,36 +439,36 @@
         "doco:Section | rdfs:subClassOf | deo:DiscourseElement"
       ],
       "usage": [
-        "doco:Abstract | po:contains | doco:Section | 16829",
+        "doco:Abstract | po:contains | doco:Section | 16727",
         "doco:Appendix | po:contains | doco:Section | 1258",
-        "doco:BackMatter | po:contains | doco:Section | 42727",
-        "doco:BodyMatter | po:contains | doco:Section | 960961",
-        "doco:CaptionedBox | po:contains | doco:Section | 498",
-        "doco:Section | dcterms:hasPart | doco:SectionLabel | 1546201",
-        "doco:Section | po:contains | deo:DiscourseElement | 28861",
+        "doco:BackMatter | po:contains | doco:Section | 42689",
+        "doco:BodyMatter | po:contains | doco:Section | 960530",
+        "doco:CaptionedBox | po:contains | doco:Section | 491",
+        "doco:Section | dcterms:hasPart | doco:SectionLabel | 1544574",
+        "doco:Section | po:contains | deo:DiscourseElement | 28860",
         "doco:Section | po:contains | doco:BlockQuotation | 13",
         "doco:Section | po:contains | doco:CaptionedBox | 268",
-        "doco:Section | po:contains | doco:FigureBox | 159005",
+        "doco:Section | po:contains | doco:FigureBox | 158525",
         "doco:Section | po:contains | doco:Glossary | 25",
         "doco:Section | po:contains | doco:List | 791538",
-        "doco:Section | po:contains | doco:ListOfReferences | 8974",
-        "doco:Section | po:contains | doco:Paragraph | 1317894",
-        "doco:Section | po:contains | doco:Section | 557428",
-        "doco:Section | po:contains | doco:Section | 557428",
+        "doco:Section | po:contains | doco:ListOfReferences | 8973",
+        "doco:Section | po:contains | doco:Paragraph | 1314881",
+        "doco:Section | po:contains | doco:Section | 556378",
+        "doco:Section | po:contains | doco:Section | 556378",
         "doco:Section | po:contains | doco:Table | 24",
-        "doco:Section | po:contains | doco:TableBox | 25593",
-        "doco:Section | po:contains | doco:TextBox | 142",
-        "doco:Section | po:contains | sibilo:ListItemBlock | 15195",
+        "doco:Section | po:contains | doco:TableBox | 25487",
+        "doco:Section | po:contains | doco:TextBox | 141",
+        "doco:Section | po:contains | sibilo:ListItemBlock | 15181",
         "doco:Section | po:contains | sibilo:MediaBlock | 4098",
         "doco:Section | po:contains | sibilo:ObjectIdBlock | 1484",
-        "doco:Section | rdf:type | owl:Class | 1581941",
-        "doco:TextBox | po:contains | doco:Section | 189",
+        "doco:Section | rdf:type | owl:Class | 1580312",
+        "doco:TextBox | po:contains | doco:Section | 188",
         "sibilo:FloatMatter | po:contains | doco:Section | 2051"
       ]
     },
     "doco:SectionLabel": {
       "tag": "class",
-      "count": 1813443,
+      "count": 1811789,
       "definition": [
         "doco:SectionLabel | rdf:type | owl:Class",
         "doco:SectionLabel | rdfs:comment | A block containing a label for the section, that may include the section number.",
@@ -479,10 +479,10 @@
       "usage": [
         "doco:Abstract | dcterms:hasPart | doco:SectionLabel | 254064",
         "doco:Appendix | dcterms:hasPart | doco:SectionLabel | 1190",
-        "doco:CaptionedBox | dcterms:hasPart | doco:SectionLabel | 11932",
-        "doco:Section | dcterms:hasPart | doco:SectionLabel | 1546201",
-        "doco:SectionLabel | po:contains | doco:Sentence | 790085",
-        "doco:SectionLabel | rdf:type | owl:Class | 1813443",
+        "doco:CaptionedBox | dcterms:hasPart | doco:SectionLabel | 11905",
+        "doco:Section | dcterms:hasPart | doco:SectionLabel | 1544574",
+        "doco:SectionLabel | po:contains | doco:Sentence | 788428",
+        "doco:SectionLabel | rdf:type | owl:Class | 1811789",
         "doco:SectionLabel | cnt:chars | xsd:string | 1040887",
         "doco:SectionLabel | sibilo:ordinal | xsd:integer | 1040887",
         "doco:TextBox | dcterms:hasPart | doco:SectionLabel | 56"
@@ -490,7 +490,7 @@
     },
     "doco:Sentence": {
       "tag": "class",
-      "count": 13782761,
+      "count": 13759264,
       "definition": [
         "doco:Sentence | rdf:type | owl:Class",
         "doco:Sentence | rdfs:comment | An expression in natural language forming a single grammatical unit. A sentence minimally consists of a subject and an intransitive verb, or a subject, a transitive verb and an object, and may include additional dependent clauses. In written text, a sentence is always terminated by a full stop. A sentence can include words grouped meaningfully to express a statement, a question, an exclamation, a request or a command.",
@@ -499,21 +499,21 @@
         "doco:Sentence | rdfs:subClassOf | sibilo:WordSequence"
       ],
       "usage": [
-        "deo:Caption | po:contains | doco:Sentence | 2122097",
-        "deo:DiscourseElement | po:contains | doco:Sentence | 354137",
+        "deo:Caption | po:contains | doco:Sentence | 2118456",
+        "deo:DiscourseElement | po:contains | doco:Sentence | 353616",
         "doco:BlockQuotation | po:contains | doco:Sentence | 22",
         "doco:Glossary | po:contains | doco:Sentence | 160",
-        "doco:Paragraph | po:contains | doco:Sentence | 10375211",
-        "doco:SectionLabel | po:contains | doco:Sentence | 790085",
-        "doco:Sentence | rdf:type | owl:Class | 13782761",
-        "doco:Sentence | cnt:chars | xsd:string | 13782761",
-        "doco:Sentence | sibilo:ordinal | xsd:integer | 13782761",
+        "doco:Paragraph | po:contains | doco:Sentence | 10357860",
+        "doco:SectionLabel | po:contains | doco:Sentence | 788428",
+        "doco:Sentence | rdf:type | owl:Class | 13759264",
+        "doco:Sentence | cnt:chars | xsd:string | 13759264",
+        "doco:Sentence | sibilo:ordinal | xsd:integer | 13759264",
         "doco:Table | po:contains | doco:Sentence | 46",
-        "sibilo:AnnotationTarget | oa:hasSource | doco:Sentence | 96617457",
-        "sibilo:ListItemBlock | po:contains | doco:Sentence | 29895",
-        "sibilo:MediaBlock | po:contains | doco:Sentence | 44379",
+        "sibilo:AnnotationTarget | oa:hasSource | doco:Sentence | 96463911",
+        "sibilo:ListItemBlock | po:contains | doco:Sentence | 29875",
+        "sibilo:MediaBlock | po:contains | doco:Sentence | 44266",
         "sibilo:ObjectIdBlock | po:contains | doco:Sentence | 2408",
-        "sibilo:TableFooter | po:contains | doco:Sentence | 64261"
+        "sibilo:TableFooter | po:contains | doco:Sentence | 64067"
       ]
     },
     "doco:Table": {
@@ -536,7 +536,7 @@
     },
     "doco:TableBox": {
       "tag": "class",
-      "count": 36864,
+      "count": 36757,
       "definition": [
         "doco:TableBox | rdf:type | owl:Class",
         "doco:TableBox | rdfs:comment | A space within a document that contains a table and its caption.",
@@ -549,21 +549,21 @@
         "doco:Appendix | po:contains | doco:TableBox | 82",
         "doco:BodyMatter | po:contains | doco:TableBox | 158",
         "doco:CaptionedBox | po:contains | doco:TableBox | 14",
-        "doco:Section | po:contains | doco:TableBox | 25593",
-        "doco:TableBox | dcterms:hasPart | deo:Caption | 35603",
-        "doco:TableBox | dcterms:hasPart | doco:Label | 35591",
-        "doco:TableBox | dcterms:hasPart | sibilo:TableFooter | 22563",
-        "doco:TableBox | po:contains | sibilo:TableCellValues | 65113",
-        "doco:TableBox | po:contains | sibilo:TableColumnName | 193266",
-        "doco:TableBox | rdf:type | owl:Class | 36864",
-        "doco:TableBox | rdfs:seeAlso | xsd:anyURI | 36864",
+        "doco:Section | po:contains | doco:TableBox | 25487",
+        "doco:TableBox | dcterms:hasPart | deo:Caption | 35496",
+        "doco:TableBox | dcterms:hasPart | doco:Label | 35484",
+        "doco:TableBox | dcterms:hasPart | sibilo:TableFooter | 22519",
+        "doco:TableBox | po:contains | sibilo:TableCellValues | 64650",
+        "doco:TableBox | po:contains | sibilo:TableColumnName | 192812",
+        "doco:TableBox | rdf:type | owl:Class | 36757",
+        "doco:TableBox | rdfs:seeAlso | xsd:anyURI | 36757",
         "doco:TextBox | po:contains | doco:TableBox | 14",
-        "sibilo:FloatMatter | po:contains | doco:TableBox | 11002"
+        "sibilo:FloatMatter | po:contains | doco:TableBox | 11001"
       ]
     },
     "doco:TextBox": {
       "tag": "class",
-      "count": 313,
+      "count": 312,
       "definition": [
         "doco:TextBox | rdf:type | owl:Class",
         "doco:TextBox | rdfs:comment | A space within a document that contains textual content relating to, quoting from or expanding upon the main text. Usually a textbox is delimited by a border or use of a background colour distinct from that of the main text.",
@@ -574,20 +574,20 @@
       "usage": [
         "doco:Appendix | po:contains | doco:TextBox | 15",
         "doco:BodyMatter | po:contains | doco:TextBox | 30",
-        "doco:Section | po:contains | doco:TextBox | 142",
+        "doco:Section | po:contains | doco:TextBox | 141",
         "doco:TextBox | dcterms:hasPart | doco:SectionLabel | 56",
         "doco:TextBox | po:contains | doco:Paragraph | 266",
-        "doco:TextBox | po:contains | doco:Section | 189",
+        "doco:TextBox | po:contains | doco:Section | 188",
         "doco:TextBox | po:contains | doco:TableBox | 14",
         "doco:TextBox | po:contains | sibilo:ListItemBlock | 579",
         "doco:TextBox | po:contains | sibilo:ObjectIdBlock | 5",
-        "doco:TextBox | rdf:type | owl:Class | 313",
+        "doco:TextBox | rdf:type | owl:Class | 312",
         "sibilo:FloatMatter | po:contains | doco:TextBox | 126"
       ]
     },
     "doco:Title": {
       "tag": "class",
-      "count": 300767,
+      "count": 300684,
       "definition": [
         "doco:Title | rdf:type | owl:Class",
         "doco:Title | rdfs:comment | A word, phrase or sentence that precedes and indicates the subject of a document or a document component - e.g., a book, a report, a news article, a chapter, a section or a table.",
@@ -596,9 +596,9 @@
         "doco:Title | rdfs:subClassOf | deo:DiscourseElement"
       ],
       "usage": [
-        "doco:FrontMatter | po:contains | doco:Title | 300767",
-        "doco:Title | po:contains | doco:Paragraph | 300767",
-        "doco:Title | rdf:type | owl:Class | 300767"
+        "doco:FrontMatter | po:contains | doco:Title | 300684",
+        "doco:Title | po:contains | doco:Paragraph | 300684",
+        "doco:Title | rdf:type | owl:Class | 300684"
       ]
     },
     "fabio:Abstract": {
@@ -623,9 +623,9 @@
         "fabio:Abstract | dcterms:isReferencedBy | sibilo:CitingSource | 582",
         "fabio:Abstract | dcterms:title | xsd:string | 580",
         "fabio:Abstract | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 580",
+        "fabio:Abstract | fabio:hasPublicationYear | xsd:string | 580",
         "fabio:Abstract | fabio:hasPubMedCentralId | xsd:string | 8",
         "fabio:Abstract | fabio:hasPubMedId | xsd:string | 580",
-        "fabio:Abstract | fabio:hasPublicationYear | xsd:string | 580",
         "fabio:Abstract | frbr:embodiment | fabio:Manifestation | 8",
         "fabio:Abstract | po:contains | doco:BackMatter | 7",
         "fabio:Abstract | po:contains | doco:BodyMatter | 578",
@@ -657,9 +657,9 @@
         "fabio:Addendum | dcterms:isReferencedBy | sibilo:CitingSource | 6",
         "fabio:Addendum | dcterms:title | xsd:string | 6",
         "fabio:Addendum | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 6",
+        "fabio:Addendum | fabio:hasPublicationYear | xsd:string | 6",
         "fabio:Addendum | fabio:hasPubMedCentralId | xsd:string | 6",
         "fabio:Addendum | fabio:hasPubMedId | xsd:string | 6",
-        "fabio:Addendum | fabio:hasPublicationYear | xsd:string | 6",
         "fabio:Addendum | frbr:embodiment | fabio:Manifestation | 2",
         "fabio:Addendum | po:contains | doco:BackMatter | 6",
         "fabio:Addendum | po:contains | doco:BodyMatter | 6",
@@ -693,9 +693,9 @@
         "fabio:Article | dcterms:isReferencedBy | sibilo:CitingSource | 57",
         "fabio:Article | dcterms:title | xsd:string | 56",
         "fabio:Article | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 56",
+        "fabio:Article | fabio:hasPublicationYear | xsd:string | 56",
         "fabio:Article | fabio:hasPubMedCentralId | xsd:string | 16",
         "fabio:Article | fabio:hasPubMedId | xsd:string | 56",
-        "fabio:Article | fabio:hasPublicationYear | xsd:string | 56",
         "fabio:Article | frbr:embodiment | fabio:Manifestation | 5",
         "fabio:Article | frbr:realizationOf | fabio:Report | 1",
         "fabio:Article | po:contains | doco:BackMatter | 5",
@@ -794,9 +794,9 @@
         "fabio:BriefReport | dcterms:isReferencedBy | sibilo:CitingSource | 618",
         "fabio:BriefReport | dcterms:title | xsd:string | 619",
         "fabio:BriefReport | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 619",
+        "fabio:BriefReport | fabio:hasPublicationYear | xsd:string | 619",
         "fabio:BriefReport | fabio:hasPubMedCentralId | xsd:string | 619",
         "fabio:BriefReport | fabio:hasPubMedId | xsd:string | 597",
-        "fabio:BriefReport | fabio:hasPublicationYear | xsd:string | 619",
         "fabio:BriefReport | frbr:embodiment | fabio:Manifestation | 414",
         "fabio:BriefReport | po:contains | doco:BackMatter | 616",
         "fabio:BriefReport | po:contains | doco:BodyMatter | 579",
@@ -871,9 +871,9 @@
         "fabio:Comment | dcterms:isReferencedBy | sibilo:CitingSource | 163",
         "fabio:Comment | dcterms:title | xsd:string | 163",
         "fabio:Comment | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 163",
+        "fabio:Comment | fabio:hasPublicationYear | xsd:string | 163",
         "fabio:Comment | fabio:hasPubMedCentralId | xsd:string | 51",
         "fabio:Comment | fabio:hasPubMedId | xsd:string | 163",
-        "fabio:Comment | fabio:hasPublicationYear | xsd:string | 163",
         "fabio:Comment | frbr:realizationOf | fabio:Report | 10",
         "fabio:Comment | po:contains | doco:BodyMatter | 163",
         "fabio:Comment | po:contains | doco:FrontMatter | 163",
@@ -943,9 +943,9 @@
         "fabio:Editorial | dcterms:isReferencedBy | sibilo:CitingSource | 26",
         "fabio:Editorial | dcterms:title | xsd:string | 24",
         "fabio:Editorial | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 24",
+        "fabio:Editorial | fabio:hasPublicationYear | xsd:string | 24",
         "fabio:Editorial | fabio:hasPubMedCentralId | xsd:string | 3",
         "fabio:Editorial | fabio:hasPubMedId | xsd:string | 24",
-        "fabio:Editorial | fabio:hasPublicationYear | xsd:string | 24",
         "fabio:Editorial | frbr:embodiment | fabio:Manifestation | 2",
         "fabio:Editorial | po:contains | doco:BackMatter | 3",
         "fabio:Editorial | po:contains | doco:BodyMatter | 24",
@@ -994,9 +994,9 @@
         "fabio:Expression | dcterms:isReferencedBy | sibilo:CitingSource | 244",
         "fabio:Expression | dcterms:title | xsd:string | 268",
         "fabio:Expression | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 268",
+        "fabio:Expression | fabio:hasPublicationYear | xsd:string | 268",
         "fabio:Expression | fabio:hasPubMedCentralId | xsd:string | 253",
         "fabio:Expression | fabio:hasPubMedId | xsd:string | 243",
-        "fabio:Expression | fabio:hasPublicationYear | xsd:string | 268",
         "fabio:Expression | frbr:embodiment | fabio:Manifestation | 115",
         "fabio:Expression | frbr:realizationOf | fabio:Biography | 11",
         "fabio:Expression | frbr:realizationOf | fabio:BookReview | 1",
@@ -1016,7 +1016,7 @@
     },
     "fabio:JournalArticle": {
       "tag": "class",
-      "count": 256514,
+      "count": 256433,
       "definition": [
         "fabio:JournalArticle | rdf:type | owl:Class",
         "fabio:JournalArticle | rdfs:comment | <dt>has relation</td><dd>skos:closeMatch <b>with</b> <a href=\"#http://purl.uniprot.org/core/Journal_Citation\" title=\"http://purl.uniprot.org/core/Journal_Citation\">Journal article citation</a></dd>",
@@ -1026,35 +1026,35 @@
         "fabio:JournalArticle | skos:closeMatch | up:Journal_Citation"
       ],
       "usage": [
-        "fabio:JournalArticle | prism:doi | xsd:string | 238504",
-        "fabio:JournalArticle | prism:issueIdentifier | xsd:string | 30746",
-        "fabio:JournalArticle | prism:keyword | xsd:string | 174686",
-        "fabio:JournalArticle | prism:publicationDate | xsd:date | 256514",
-        "fabio:JournalArticle | prism:volume | xsd:string | 38595",
-        "fabio:JournalArticle | dcterms:abstract | xsd:string | 247711",
+        "fabio:JournalArticle | prism:doi | xsd:string | 238428",
+        "fabio:JournalArticle | prism:issueIdentifier | xsd:string | 30699",
+        "fabio:JournalArticle | prism:keyword | xsd:string | 174658",
+        "fabio:JournalArticle | prism:publicationDate | xsd:date | 256433",
+        "fabio:JournalArticle | prism:volume | xsd:string | 38514",
+        "fabio:JournalArticle | dcterms:abstract | xsd:string | 247630",
         "fabio:JournalArticle | dcterms:creator | schema:Person | 1307230",
-        "fabio:JournalArticle | dcterms:isReferencedBy | owl:NamedIndividual | 268653",
-        "fabio:JournalArticle | dcterms:isReferencedBy | sibilo:CitingSource | 268653",
-        "fabio:JournalArticle | dcterms:title | xsd:string | 256511",
-        "fabio:JournalArticle | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 256514",
-        "fabio:JournalArticle | fabio:hasPubMedCentralId | xsd:string | 103616",
-        "fabio:JournalArticle | fabio:hasPubMedId | xsd:string | 255948",
-        "fabio:JournalArticle | fabio:hasPublicationYear | xsd:string | 256514",
-        "fabio:JournalArticle | frbr:embodiment | fabio:Manifestation | 25160",
+        "fabio:JournalArticle | dcterms:isReferencedBy | owl:NamedIndividual | 268572",
+        "fabio:JournalArticle | dcterms:isReferencedBy | sibilo:CitingSource | 268572",
+        "fabio:JournalArticle | dcterms:title | xsd:string | 256430",
+        "fabio:JournalArticle | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 256433",
+        "fabio:JournalArticle | fabio:hasPublicationYear | xsd:string | 256433",
+        "fabio:JournalArticle | fabio:hasPubMedCentralId | xsd:string | 103535",
+        "fabio:JournalArticle | fabio:hasPubMedId | xsd:string | 255867",
+        "fabio:JournalArticle | frbr:embodiment | fabio:Manifestation | 25095",
         "fabio:JournalArticle | frbr:realizationOf | fabio:CaseReport | 20",
         "fabio:JournalArticle | frbr:realizationOf | fabio:ClinicalTrialReport | 20",
         "fabio:JournalArticle | frbr:realizationOf | fabio:Report | 302",
         "fabio:JournalArticle | frbr:realizationOf | fabio:SystematicReview | 4",
         "fabio:JournalArticle | frbr:realizationOf | fabio:TechnicalReport | 2",
-        "fabio:JournalArticle | po:contains | doco:BackMatter | 37110",
-        "fabio:JournalArticle | po:contains | doco:BodyMatter | 254981",
-        "fabio:JournalArticle | po:contains | doco:FrontMatter | 256514",
-        "fabio:JournalArticle | po:contains | sibilo:FloatMatter | 13517",
-        "fabio:JournalArticle | rdf:type | owl:Class | 256514",
-        "fabio:JournalArticle | rdfs:seeAlso | xsd:anyURI | 255948",
-        "fabio:JournalArticle | sibilo:hasAnnotation | sibilo:NexAnnotation | 107658048",
-        "fabio:JournalArticle | sibilo:inCollection | xsd:string | 256514",
-        "fabio:JournalArticle | sibilo:seeAlsoAnnotated | xsd:anyURI | 256514"
+        "fabio:JournalArticle | po:contains | doco:BackMatter | 37029",
+        "fabio:JournalArticle | po:contains | doco:BodyMatter | 254900",
+        "fabio:JournalArticle | po:contains | doco:FrontMatter | 256433",
+        "fabio:JournalArticle | po:contains | sibilo:FloatMatter | 13516",
+        "fabio:JournalArticle | rdf:type | owl:Class | 256433",
+        "fabio:JournalArticle | rdfs:seeAlso | xsd:anyURI | 255867",
+        "fabio:JournalArticle | sibilo:hasAnnotation | sibilo:NexAnnotation | 107506257",
+        "fabio:JournalArticle | sibilo:inCollection | xsd:string | 256433",
+        "fabio:JournalArticle | sibilo:seeAlsoAnnotated | xsd:anyURI | 256433"
       ]
     },
     "fabio:LectureNotes": {
@@ -1075,9 +1075,9 @@
         "fabio:LectureNotes | dcterms:isReferencedBy | sibilo:CitingSource | 4",
         "fabio:LectureNotes | dcterms:title | xsd:string | 4",
         "fabio:LectureNotes | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 4",
+        "fabio:LectureNotes | fabio:hasPublicationYear | xsd:string | 4",
         "fabio:LectureNotes | fabio:hasPubMedCentralId | xsd:string | 1",
         "fabio:LectureNotes | fabio:hasPubMedId | xsd:string | 4",
-        "fabio:LectureNotes | fabio:hasPublicationYear | xsd:string | 4",
         "fabio:LectureNotes | po:contains | doco:BodyMatter | 4",
         "fabio:LectureNotes | po:contains | doco:FrontMatter | 4",
         "fabio:LectureNotes | rdf:type | owl:Class | 4",
@@ -1108,9 +1108,9 @@
         "fabio:Letter | dcterms:isReferencedBy | sibilo:CitingSource | 1251",
         "fabio:Letter | dcterms:title | xsd:string | 1238",
         "fabio:Letter | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 1238",
+        "fabio:Letter | fabio:hasPublicationYear | xsd:string | 1238",
         "fabio:Letter | fabio:hasPubMedCentralId | xsd:string | 354",
         "fabio:Letter | fabio:hasPubMedId | xsd:string | 1237",
-        "fabio:Letter | fabio:hasPublicationYear | xsd:string | 1238",
         "fabio:Letter | frbr:embodiment | fabio:Manifestation | 99",
         "fabio:Letter | frbr:realizationOf | fabio:Report | 19",
         "fabio:Letter | po:contains | doco:BackMatter | 125",
@@ -1126,7 +1126,7 @@
     },
     "fabio:Manifestation": {
       "tag": "class",
-      "count": 26044,
+      "count": 25978,
       "definition": [
         "fabio:Manifestation | rdf:type | owl:Class",
         "fabio:Manifestation | rdfs:comment | A subclass of FRBR manifestation, restricted to manifestations of fabio:Expressions. fabio:Manifestation specifically applies to electronic (digital) as well as to physical manifestations of expressions. ",
@@ -1140,16 +1140,16 @@
         "fabio:BriefReport | frbr:embodiment | fabio:Manifestation | 414",
         "fabio:Editorial | frbr:embodiment | fabio:Manifestation | 2",
         "fabio:Expression | frbr:embodiment | fabio:Manifestation | 115",
-        "fabio:JournalArticle | frbr:embodiment | fabio:Manifestation | 25160",
+        "fabio:JournalArticle | frbr:embodiment | fabio:Manifestation | 25095",
         "fabio:Letter | frbr:embodiment | fabio:Manifestation | 99",
-        "fabio:Manifestation | prism:endingPage | xsd:string | 25834",
-        "fabio:Manifestation | prism:pageRange | xsd:string | 26044",
-        "fabio:Manifestation | prism:startingPage | xsd:string | 26044",
-        "fabio:Manifestation | rdf:type | owl:Class | 26044",
+        "fabio:Manifestation | prism:endingPage | xsd:string | 25768",
+        "fabio:Manifestation | prism:pageRange | xsd:string | 25978",
+        "fabio:Manifestation | prism:startingPage | xsd:string | 25978",
+        "fabio:Manifestation | rdf:type | owl:Class | 25978",
         "fabio:NewsItem | frbr:embodiment | fabio:Manifestation | 1",
         "fabio:RapidCommunication | frbr:embodiment | fabio:Manifestation | 29",
         "fabio:ReportDocument | frbr:embodiment | fabio:Manifestation | 70",
-        "fabio:ReviewArticle | frbr:embodiment | fabio:Manifestation | 139"
+        "fabio:ReviewArticle | frbr:embodiment | fabio:Manifestation | 138"
       ]
     },
     "fabio:MastersThesis": {
@@ -1210,9 +1210,9 @@
         "fabio:NewsItem | dcterms:isReferencedBy | sibilo:CitingSource | 19",
         "fabio:NewsItem | dcterms:title | xsd:string | 19",
         "fabio:NewsItem | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 19",
+        "fabio:NewsItem | fabio:hasPublicationYear | xsd:string | 19",
         "fabio:NewsItem | fabio:hasPubMedCentralId | xsd:string | 1",
         "fabio:NewsItem | fabio:hasPubMedId | xsd:string | 19",
-        "fabio:NewsItem | fabio:hasPublicationYear | xsd:string | 19",
         "fabio:NewsItem | frbr:embodiment | fabio:Manifestation | 1",
         "fabio:NewsItem | po:contains | doco:BackMatter | 1",
         "fabio:NewsItem | po:contains | doco:BodyMatter | 19",
@@ -1283,9 +1283,9 @@
         "fabio:RapidCommunication | dcterms:isReferencedBy | sibilo:CitingSource | 36",
         "fabio:RapidCommunication | dcterms:title | xsd:string | 29",
         "fabio:RapidCommunication | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 29",
+        "fabio:RapidCommunication | fabio:hasPublicationYear | xsd:string | 29",
         "fabio:RapidCommunication | fabio:hasPubMedCentralId | xsd:string | 29",
         "fabio:RapidCommunication | fabio:hasPubMedId | xsd:string | 29",
-        "fabio:RapidCommunication | fabio:hasPublicationYear | xsd:string | 29",
         "fabio:RapidCommunication | frbr:embodiment | fabio:Manifestation | 29",
         "fabio:RapidCommunication | po:contains | doco:BackMatter | 29",
         "fabio:RapidCommunication | po:contains | doco:BodyMatter | 29",
@@ -1341,9 +1341,9 @@
         "fabio:ReportDocument | dcterms:isReferencedBy | sibilo:CitingSource | 42197",
         "fabio:ReportDocument | dcterms:title | xsd:string | 40973",
         "fabio:ReportDocument | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 40973",
+        "fabio:ReportDocument | fabio:hasPublicationYear | xsd:string | 40973",
         "fabio:ReportDocument | fabio:hasPubMedCentralId | xsd:string | 10413",
         "fabio:ReportDocument | fabio:hasPubMedId | xsd:string | 40956",
-        "fabio:ReportDocument | fabio:hasPublicationYear | xsd:string | 40973",
         "fabio:ReportDocument | frbr:embodiment | fabio:Manifestation | 70",
         "fabio:ReportDocument | frbr:realizationOf | fabio:CaseReport | 6242",
         "fabio:ReportDocument | frbr:realizationOf | fabio:ClinicalTrialReport | 198",
@@ -1377,7 +1377,7 @@
     },
     "fabio:ReviewArticle": {
       "tag": "class",
-      "count": 274,
+      "count": 272,
       "definition": [
         "fabio:ReviewArticle | rdf:type | owl:Class",
         "fabio:ReviewArticle | rdfs:isDefinedBy | fabio:",
@@ -1385,31 +1385,31 @@
         "fabio:ReviewArticle | rdfs:subClassOf | fabio:Article"
       ],
       "usage": [
-        "fabio:ReviewArticle | prism:doi | xsd:string | 264",
-        "fabio:ReviewArticle | prism:issueIdentifier | xsd:string | 159",
-        "fabio:ReviewArticle | prism:keyword | xsd:string | 1700",
-        "fabio:ReviewArticle | prism:publicationDate | xsd:date | 274",
-        "fabio:ReviewArticle | prism:volume | xsd:string | 271",
-        "fabio:ReviewArticle | dcterms:abstract | xsd:string | 271",
+        "fabio:ReviewArticle | prism:doi | xsd:string | 262",
+        "fabio:ReviewArticle | prism:issueIdentifier | xsd:string | 157",
+        "fabio:ReviewArticle | prism:keyword | xsd:string | 1696",
+        "fabio:ReviewArticle | prism:publicationDate | xsd:date | 272",
+        "fabio:ReviewArticle | prism:volume | xsd:string | 269",
+        "fabio:ReviewArticle | dcterms:abstract | xsd:string | 269",
         "fabio:ReviewArticle | dcterms:creator | schema:Person | 12",
-        "fabio:ReviewArticle | dcterms:isReferencedBy | owl:NamedIndividual | 267",
-        "fabio:ReviewArticle | dcterms:isReferencedBy | sibilo:CitingSource | 267",
-        "fabio:ReviewArticle | dcterms:title | xsd:string | 274",
-        "fabio:ReviewArticle | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 274",
-        "fabio:ReviewArticle | fabio:hasPubMedCentralId | xsd:string | 272",
-        "fabio:ReviewArticle | fabio:hasPubMedId | xsd:string | 264",
-        "fabio:ReviewArticle | fabio:hasPublicationYear | xsd:string | 274",
-        "fabio:ReviewArticle | frbr:embodiment | fabio:Manifestation | 139",
+        "fabio:ReviewArticle | dcterms:isReferencedBy | owl:NamedIndividual | 265",
+        "fabio:ReviewArticle | dcterms:isReferencedBy | sibilo:CitingSource | 265",
+        "fabio:ReviewArticle | dcterms:title | xsd:string | 272",
+        "fabio:ReviewArticle | fabio:hasNLMJournalTitleAbbreviation | xsd:string | 272",
+        "fabio:ReviewArticle | fabio:hasPublicationYear | xsd:string | 272",
+        "fabio:ReviewArticle | fabio:hasPubMedCentralId | xsd:string | 270",
+        "fabio:ReviewArticle | fabio:hasPubMedId | xsd:string | 262",
+        "fabio:ReviewArticle | frbr:embodiment | fabio:Manifestation | 138",
         "fabio:ReviewArticle | frbr:realizationOf | fabio:CaseReport | 1",
-        "fabio:ReviewArticle | po:contains | doco:BackMatter | 267",
-        "fabio:ReviewArticle | po:contains | doco:BodyMatter | 269",
-        "fabio:ReviewArticle | po:contains | doco:FrontMatter | 274",
+        "fabio:ReviewArticle | po:contains | doco:BackMatter | 265",
+        "fabio:ReviewArticle | po:contains | doco:BodyMatter | 267",
+        "fabio:ReviewArticle | po:contains | doco:FrontMatter | 272",
         "fabio:ReviewArticle | po:contains | sibilo:FloatMatter | 58",
-        "fabio:ReviewArticle | rdf:type | owl:Class | 274",
-        "fabio:ReviewArticle | rdfs:seeAlso | xsd:anyURI | 264",
-        "fabio:ReviewArticle | sibilo:hasAnnotation | sibilo:NexAnnotation | 571690",
-        "fabio:ReviewArticle | sibilo:inCollection | xsd:string | 274",
-        "fabio:ReviewArticle | sibilo:seeAlsoAnnotated | xsd:anyURI | 274"
+        "fabio:ReviewArticle | rdf:type | owl:Class | 272",
+        "fabio:ReviewArticle | rdfs:seeAlso | xsd:anyURI | 262",
+        "fabio:ReviewArticle | sibilo:hasAnnotation | sibilo:NexAnnotation | 567715",
+        "fabio:ReviewArticle | sibilo:inCollection | xsd:string | 272",
+        "fabio:ReviewArticle | sibilo:seeAlsoAnnotated | xsd:anyURI | 272"
       ]
     },
     "fabio:ScholarlyWork": {
@@ -1582,7 +1582,7 @@
     },
     "oa:TextPositionSelector": {
       "tag": "class",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "oa:TextPositionSelector | rdf:type | owl:Class",
         "oa:TextPositionSelector | rdfs:comment | The TextPositionSelector describes a range of text by recording the start and end positions of the selection in the stream. Position 0 would be immediately before the first character, position 1 would be immediately before the second character, and so on.",
@@ -1590,16 +1590,16 @@
         "oa:TextPositionSelector | rdfs:label | Text position selector"
       ],
       "usage": [
-        "oa:TextPositionSelector | rdf:type | owl:Class | 115333426",
-        "oa:TextPositionSelector | oa:end | xsd:integer | 115333426",
-        "oa:TextPositionSelector | oa:exact | xsd:string | 115333426",
-        "oa:TextPositionSelector | oa:start | xsd:integer | 115333426",
-        "sibilo:AnnotationTarget | oa:hasSelector | oa:TextPositionSelector | 115333426"
+        "oa:TextPositionSelector | rdf:type | owl:Class | 115177660",
+        "oa:TextPositionSelector | oa:end | xsd:integer | 115177660",
+        "oa:TextPositionSelector | oa:exact | xsd:string | 115177660",
+        "oa:TextPositionSelector | oa:start | xsd:integer | 115177660",
+        "sibilo:AnnotationTarget | oa:hasSelector | oa:TextPositionSelector | 115177660"
       ]
     },
     "sibilo:AnnotationTarget": {
       "tag": "class",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "sibilo:AnnotationTarget | rdf:type | owl:Class",
         "sibilo:AnnotationTarget | rdfs:comment | Target of an annotation: a text selection within a subpart of a publication",
@@ -1608,13 +1608,13 @@
         "sibilo:AnnotationTarget | rdfs:subClassOf | oa:SpecificResource"
       ],
       "usage": [
-        "sibilo:AnnotationTarget | rdf:type | owl:Class | 115333426",
-        "sibilo:AnnotationTarget | oa:hasSelector | oa:TextPositionSelector | 115333426",
-        "sibilo:AnnotationTarget | oa:hasSource | doco:Sentence | 96617457",
-        "sibilo:AnnotationTarget | oa:hasSource | sibilo:TableCellValues | 1050868",
-        "sibilo:AnnotationTarget | oa:hasSource | sibilo:TableColumnName | 152334",
+        "sibilo:AnnotationTarget | rdf:type | owl:Class | 115177660",
+        "sibilo:AnnotationTarget | oa:hasSelector | oa:TextPositionSelector | 115177660",
+        "sibilo:AnnotationTarget | oa:hasSource | doco:Sentence | 96463911",
+        "sibilo:AnnotationTarget | oa:hasSource | sibilo:TableCellValues | 1048891",
+        "sibilo:AnnotationTarget | oa:hasSource | sibilo:TableColumnName | 152091",
         "sibilo:AnnotationTarget | oa:hasSource | sibilo:WordSequence | 17512767",
-        "sibilo:NexAnnotation | oa:hasTarget | sibilo:AnnotationTarget | 115333426"
+        "sibilo:NexAnnotation | oa:hasTarget | sibilo:AnnotationTarget | 115177660"
       ]
     },
     "sibilo:CitingSource": {
@@ -1634,13 +1634,13 @@
         "fabio:Comment | dcterms:isReferencedBy | sibilo:CitingSource | 163",
         "fabio:Editorial | dcterms:isReferencedBy | sibilo:CitingSource | 26",
         "fabio:Expression | dcterms:isReferencedBy | sibilo:CitingSource | 244",
-        "fabio:JournalArticle | dcterms:isReferencedBy | sibilo:CitingSource | 268653",
+        "fabio:JournalArticle | dcterms:isReferencedBy | sibilo:CitingSource | 268572",
         "fabio:LectureNotes | dcterms:isReferencedBy | sibilo:CitingSource | 4",
         "fabio:Letter | dcterms:isReferencedBy | sibilo:CitingSource | 1251",
         "fabio:NewsItem | dcterms:isReferencedBy | sibilo:CitingSource | 19",
         "fabio:RapidCommunication | dcterms:isReferencedBy | sibilo:CitingSource | 36",
         "fabio:ReportDocument | dcterms:isReferencedBy | sibilo:CitingSource | 42197",
-        "fabio:ReviewArticle | dcterms:isReferencedBy | sibilo:CitingSource | 267",
+        "fabio:ReviewArticle | dcterms:isReferencedBy | sibilo:CitingSource | 265",
         "sibilo:CitingSource | rdf:type | xsd:anyURI | 4",
         "sibilo:CitingSource | rdf:type | owl:Class | 4",
         "sibilo:CitingSource | rdfs:label | xsd:string | 4",
@@ -1649,7 +1649,7 @@
     },
     "sibilo:FloatMatter": {
       "tag": "class",
-      "count": 13831,
+      "count": 13830,
       "definition": [
         "sibilo:FloatMatter | rdf:type | owl:Class",
         "sibilo:FloatMatter | rdfs:comment | Floating part of a document related to some aspect of the body section. Usually in a box with its own body with some title and / or caption.",
@@ -1660,22 +1660,22 @@
       "usage": [
         "fabio:BriefReport | po:contains | sibilo:FloatMatter | 140",
         "fabio:Expression | po:contains | sibilo:FloatMatter | 47",
-        "fabio:JournalArticle | po:contains | sibilo:FloatMatter | 13517",
+        "fabio:JournalArticle | po:contains | sibilo:FloatMatter | 13516",
         "fabio:Letter | po:contains | sibilo:FloatMatter | 28",
         "fabio:ReportDocument | po:contains | sibilo:FloatMatter | 41",
         "fabio:ReviewArticle | po:contains | sibilo:FloatMatter | 58",
         "sibilo:FloatMatter | po:contains | deo:DiscourseElement | 10",
         "sibilo:FloatMatter | po:contains | doco:CaptionedBox | 2085",
-        "sibilo:FloatMatter | po:contains | doco:FigureBox | 76286",
+        "sibilo:FloatMatter | po:contains | doco:FigureBox | 76277",
         "sibilo:FloatMatter | po:contains | doco:Section | 2051",
-        "sibilo:FloatMatter | po:contains | doco:TableBox | 11002",
+        "sibilo:FloatMatter | po:contains | doco:TableBox | 11001",
         "sibilo:FloatMatter | po:contains | doco:TextBox | 126",
-        "sibilo:FloatMatter | rdf:type | owl:Class | 13831"
+        "sibilo:FloatMatter | rdf:type | owl:Class | 13830"
       ]
     },
     "sibilo:ListItemBlock": {
       "tag": "class",
-      "count": 23051,
+      "count": 23037,
       "definition": [
         "sibilo:ListItemBlock | rdf:type | owl:Class",
         "sibilo:ListItemBlock | rdfs:comment | A list item part of a document. Usually appears multiple time in a sequence. May be prefixed with a bullet or a number.",
@@ -1688,15 +1688,15 @@
         "doco:Appendix | po:contains | sibilo:ListItemBlock | 20",
         "doco:BodyMatter | po:contains | sibilo:ListItemBlock | 135",
         "doco:CaptionedBox | po:contains | sibilo:ListItemBlock | 6844",
-        "doco:Section | po:contains | sibilo:ListItemBlock | 15195",
+        "doco:Section | po:contains | sibilo:ListItemBlock | 15181",
         "doco:TextBox | po:contains | sibilo:ListItemBlock | 579",
-        "sibilo:ListItemBlock | po:contains | doco:Sentence | 29895",
-        "sibilo:ListItemBlock | rdf:type | owl:Class | 23051"
+        "sibilo:ListItemBlock | po:contains | doco:Sentence | 29875",
+        "sibilo:ListItemBlock | rdf:type | owl:Class | 23037"
       ]
     },
     "sibilo:MediaBlock": {
       "tag": "class",
-      "count": 43775,
+      "count": 43662,
       "definition": [
         "sibilo:MediaBlock | rdf:type | owl:Class",
         "sibilo:MediaBlock | rdfs:comment | A reference or link to some media (audio, video) part of a document.",
@@ -1706,15 +1706,15 @@
       ],
       "usage": [
         "doco:Appendix | po:contains | sibilo:MediaBlock | 652",
-        "doco:CaptionedBox | po:contains | sibilo:MediaBlock | 39025",
+        "doco:CaptionedBox | po:contains | sibilo:MediaBlock | 38912",
         "doco:Section | po:contains | sibilo:MediaBlock | 4098",
-        "sibilo:MediaBlock | po:contains | doco:Sentence | 44379",
-        "sibilo:MediaBlock | rdf:type | owl:Class | 43775"
+        "sibilo:MediaBlock | po:contains | doco:Sentence | 44266",
+        "sibilo:MediaBlock | rdf:type | owl:Class | 43662"
       ]
     },
     "sibilo:NexAnnotation": {
       "tag": "class",
-      "count": 115334176,
+      "count": 115178410,
       "definition": [
         "sibilo:NexAnnotation | rdf:type | owl:Class",
         "sibilo:NexAnnotation | rdfs:comment | A concept identified at a specific position in a discourse element of a publication by a named entity extraction process.",
@@ -1731,16 +1731,16 @@
         "fabio:Comment | sibilo:hasAnnotation | sibilo:NexAnnotation | 11090",
         "fabio:Editorial | sibilo:hasAnnotation | sibilo:NexAnnotation | 4725",
         "fabio:Expression | sibilo:hasAnnotation | sibilo:NexAnnotation | 150309",
-        "fabio:JournalArticle | sibilo:hasAnnotation | sibilo:NexAnnotation | 107658048",
+        "fabio:JournalArticle | sibilo:hasAnnotation | sibilo:NexAnnotation | 107506257",
         "fabio:LectureNotes | sibilo:hasAnnotation | sibilo:NexAnnotation | 742",
         "fabio:Letter | sibilo:hasAnnotation | sibilo:NexAnnotation | 148808",
         "fabio:NewsItem | sibilo:hasAnnotation | sibilo:NexAnnotation | 1605",
         "fabio:RapidCommunication | sibilo:hasAnnotation | sibilo:NexAnnotation | 22170",
         "fabio:ReportDocument | sibilo:hasAnnotation | sibilo:NexAnnotation | 6168962",
-        "fabio:ReviewArticle | sibilo:hasAnnotation | sibilo:NexAnnotation | 571690",
-        "sibilo:NexAnnotation | rdf:type | owl:Class | 115334176",
-        "sibilo:NexAnnotation | oa:hasBody | skos:Concept | 115333426",
-        "sibilo:NexAnnotation | oa:hasTarget | sibilo:AnnotationTarget | 115333426"
+        "fabio:ReviewArticle | sibilo:hasAnnotation | sibilo:NexAnnotation | 567715",
+        "sibilo:NexAnnotation | rdf:type | owl:Class | 115178410",
+        "sibilo:NexAnnotation | oa:hasBody | skos:Concept | 115177660",
+        "sibilo:NexAnnotation | oa:hasTarget | sibilo:AnnotationTarget | 115177660"
       ]
     },
     "sibilo:ObjectIdBlock": {
@@ -1777,9 +1777,9 @@
         "sibilo:SibilsConceptScheme | dcterms:hasVersion | xsd:string | 47",
         "sibilo:SibilsConceptScheme | rdf:type | xsd:anyURI | 47",
         "sibilo:SibilsConceptScheme | rdf:type | owl:Class | 47",
-        "sibilo:SibilsConceptScheme | rdfs:comment | xsd:string | 39",
+        "sibilo:SibilsConceptScheme | rdfs:comment | xsd:string | 41",
         "sibilo:SibilsConceptScheme | rdfs:label | xsd:string | 47",
-        "sibilo:SibilsConceptScheme | rdfs:seeAlso | xsd:anyURI | 38"
+        "sibilo:SibilsConceptScheme | rdfs:seeAlso | xsd:anyURI | 40"
       ]
     },
     "sibilo:SpeechBlock": {
@@ -1808,7 +1808,7 @@
     },
     "sibilo:TableCellValues": {
       "tag": "class",
-      "count": 65113,
+      "count": 64650,
       "definition": [
         "sibilo:TableCellValues | rdf:type | owl:Class",
         "sibilo:TableCellValues | rdfs:comment | A concatenation of the values found in the cells of a table separated with a space.",
@@ -1817,16 +1817,16 @@
         "sibilo:TableCellValues | rdfs:subClassOf | sibilo:WordSequence"
       ],
       "usage": [
-        "doco:TableBox | po:contains | sibilo:TableCellValues | 65113",
-        "sibilo:AnnotationTarget | oa:hasSource | sibilo:TableCellValues | 1050868",
-        "sibilo:TableCellValues | rdf:type | owl:Class | 65113",
-        "sibilo:TableCellValues | cnt:chars | xsd:string | 65113",
-        "sibilo:TableCellValues | sibilo:ordinal | xsd:integer | 65113"
+        "doco:TableBox | po:contains | sibilo:TableCellValues | 64650",
+        "sibilo:AnnotationTarget | oa:hasSource | sibilo:TableCellValues | 1048891",
+        "sibilo:TableCellValues | rdf:type | owl:Class | 64650",
+        "sibilo:TableCellValues | cnt:chars | xsd:string | 64650",
+        "sibilo:TableCellValues | sibilo:ordinal | xsd:integer | 64650"
       ]
     },
     "sibilo:TableColumnName": {
       "tag": "class",
-      "count": 193266,
+      "count": 192812,
       "definition": [
         "sibilo:TableColumnName | rdf:type | owl:Class",
         "sibilo:TableColumnName | rdfs:comment | The name given to of a column in a table.",
@@ -1835,16 +1835,16 @@
         "sibilo:TableColumnName | rdfs:subClassOf | sibilo:WordSequence"
       ],
       "usage": [
-        "doco:TableBox | po:contains | sibilo:TableColumnName | 193266",
-        "sibilo:AnnotationTarget | oa:hasSource | sibilo:TableColumnName | 152334",
-        "sibilo:TableColumnName | rdf:type | owl:Class | 193266",
-        "sibilo:TableColumnName | cnt:chars | xsd:string | 193266",
-        "sibilo:TableColumnName | sibilo:ordinal | xsd:integer | 193266"
+        "doco:TableBox | po:contains | sibilo:TableColumnName | 192812",
+        "sibilo:AnnotationTarget | oa:hasSource | sibilo:TableColumnName | 152091",
+        "sibilo:TableColumnName | rdf:type | owl:Class | 192812",
+        "sibilo:TableColumnName | cnt:chars | xsd:string | 192812",
+        "sibilo:TableColumnName | sibilo:ordinal | xsd:integer | 192812"
       ]
     },
     "sibilo:TableFooter": {
       "tag": "class",
-      "count": 22563,
+      "count": 22519,
       "definition": [
         "sibilo:TableFooter | rdf:type | owl:Class",
         "sibilo:TableFooter | rdfs:comment | Text appearing at the bottom of a table.",
@@ -1853,9 +1853,9 @@
         "sibilo:TableFooter | rdfs:subClassOf | deo:DiscourseElement"
       ],
       "usage": [
-        "doco:TableBox | dcterms:hasPart | sibilo:TableFooter | 22563",
-        "sibilo:TableFooter | po:contains | doco:Sentence | 64261",
-        "sibilo:TableFooter | rdf:type | owl:Class | 22563"
+        "doco:TableBox | dcterms:hasPart | sibilo:TableFooter | 22519",
+        "sibilo:TableFooter | po:contains | doco:Sentence | 64067",
+        "sibilo:TableFooter | rdf:type | owl:Class | 22519"
       ]
     },
     "sibilo:VerseGroupBlock": {
@@ -1928,7 +1928,7 @@
     },
     "prism:doi": {
       "tag": "prop",
-      "count": 278041,
+      "count": 277963,
       "definition": [
         "prism:doi | rdf:type | rdf:Property",
         "prism:doi | rdf:type | owl:DatatypeProperty",
@@ -1937,7 +1937,7 @@
         "prism:doi | rdfs:subPropertyOf | dcterms:identifier"
       ],
       "usage": [
-        "prism:doi | count | xsd:integer | 278041",
+        "prism:doi | count | xsd:integer | 277963",
         "prism:doi | domain | fabio:Abstract | 85",
         "prism:doi | domain | fabio:Addendum | 6",
         "prism:doi | domain | fabio:Article | 50",
@@ -1945,19 +1945,19 @@
         "prism:doi | domain | fabio:Comment | 157",
         "prism:doi | domain | fabio:Editorial | 24",
         "prism:doi | domain | fabio:Expression | 260",
-        "prism:doi | domain | fabio:JournalArticle | 238504",
+        "prism:doi | domain | fabio:JournalArticle | 238428",
         "prism:doi | domain | fabio:LectureNotes | 4",
         "prism:doi | domain | fabio:Letter | 1185",
         "prism:doi | domain | fabio:NewsItem | 18",
         "prism:doi | domain | fabio:RapidCommunication | 29",
         "prism:doi | domain | fabio:ReportDocument | 36836",
-        "prism:doi | domain | fabio:ReviewArticle | 264",
-        "prism:doi | range | xsd:string | 278041"
+        "prism:doi | domain | fabio:ReviewArticle | 262",
+        "prism:doi | range | xsd:string | 277963"
       ]
     },
     "prism:endingPage": {
       "tag": "prop",
-      "count": 25834,
+      "count": 25768,
       "definition": [
         "prism:endingPage | rdf:type | rdf:Property",
         "prism:endingPage | rdf:type | owl:DatatypeProperty",
@@ -1966,14 +1966,14 @@
         "prism:endingPage | rdfs:label | ending page"
       ],
       "usage": [
-        "prism:endingPage | count | xsd:integer | 25834",
-        "prism:endingPage | domain | fabio:Manifestation | 25834",
-        "prism:endingPage | range | xsd:string | 25834"
+        "prism:endingPage | count | xsd:integer | 25768",
+        "prism:endingPage | domain | fabio:Manifestation | 25768",
+        "prism:endingPage | range | xsd:string | 25768"
       ]
     },
     "prism:issueIdentifier": {
       "tag": "prop",
-      "count": 31817,
+      "count": 31768,
       "definition": [
         "prism:issueIdentifier | rdf:type | rdf:Property",
         "prism:issueIdentifier | rdf:type | owl:DatatypeProperty",
@@ -1982,24 +1982,24 @@
         "prism:issueIdentifier | rdfs:subPropertyOf | dcterms:identifier"
       ],
       "usage": [
-        "prism:issueIdentifier | count | xsd:integer | 31817",
+        "prism:issueIdentifier | count | xsd:integer | 31768",
         "prism:issueIdentifier | domain | fabio:Abstract | 8",
         "prism:issueIdentifier | domain | fabio:Addendum | 6",
         "prism:issueIdentifier | domain | fabio:BriefReport | 559",
         "prism:issueIdentifier | domain | fabio:Editorial | 2",
         "prism:issueIdentifier | domain | fabio:Expression | 131",
-        "prism:issueIdentifier | domain | fabio:JournalArticle | 30746",
+        "prism:issueIdentifier | domain | fabio:JournalArticle | 30699",
         "prism:issueIdentifier | domain | fabio:Letter | 93",
         "prism:issueIdentifier | domain | fabio:NewsItem | 1",
         "prism:issueIdentifier | domain | fabio:RapidCommunication | 29",
         "prism:issueIdentifier | domain | fabio:ReportDocument | 83",
-        "prism:issueIdentifier | domain | fabio:ReviewArticle | 159",
-        "prism:issueIdentifier | range | xsd:string | 31817"
+        "prism:issueIdentifier | domain | fabio:ReviewArticle | 157",
+        "prism:issueIdentifier | range | xsd:string | 31768"
       ]
     },
     "prism:keyword": {
       "tag": "prop",
-      "count": 185480,
+      "count": 185448,
       "definition": [
         "prism:keyword | rdf:type | rdf:Property",
         "prism:keyword | rdf:type | owl:DatatypeProperty",
@@ -2007,7 +2007,7 @@
         "prism:keyword | rdfs:label | keyword"
       ],
       "usage": [
-        "prism:keyword | count | xsd:integer | 185480",
+        "prism:keyword | count | xsd:integer | 185448",
         "prism:keyword | domain | fabio:Abstract | 5",
         "prism:keyword | domain | fabio:Addendum | 33",
         "prism:keyword | domain | fabio:Article | 56",
@@ -2015,17 +2015,17 @@
         "prism:keyword | domain | fabio:Comment | 36",
         "prism:keyword | domain | fabio:Editorial | 63",
         "prism:keyword | domain | fabio:Expression | 705",
-        "prism:keyword | domain | fabio:JournalArticle | 174686",
+        "prism:keyword | domain | fabio:JournalArticle | 174658",
         "prism:keyword | domain | fabio:Letter | 516",
         "prism:keyword | domain | fabio:RapidCommunication | 5",
         "prism:keyword | domain | fabio:ReportDocument | 5733",
-        "prism:keyword | domain | fabio:ReviewArticle | 1700",
-        "prism:keyword | range | xsd:string | 185480"
+        "prism:keyword | domain | fabio:ReviewArticle | 1696",
+        "prism:keyword | range | xsd:string | 185448"
       ]
     },
     "prism:pageRange": {
       "tag": "prop",
-      "count": 26044,
+      "count": 25978,
       "definition": [
         "prism:pageRange | rdf:type | rdf:Property",
         "prism:pageRange | rdf:type | owl:DatatypeProperty",
@@ -2033,14 +2033,14 @@
         "prism:pageRange | rdfs:label | page range"
       ],
       "usage": [
-        "prism:pageRange | count | xsd:integer | 26044",
-        "prism:pageRange | domain | fabio:Manifestation | 26044",
-        "prism:pageRange | range | xsd:string | 26044"
+        "prism:pageRange | count | xsd:integer | 25978",
+        "prism:pageRange | domain | fabio:Manifestation | 25978",
+        "prism:pageRange | range | xsd:string | 25978"
       ]
     },
     "prism:publicationDate": {
       "tag": "prop",
-      "count": 300767,
+      "count": 300684,
       "definition": [
         "prism:publicationDate | rdf:type | rdf:Property",
         "prism:publicationDate | rdf:type | owl:DatatypeProperty",
@@ -2049,7 +2049,7 @@
         "prism:publicationDate | rdfs:label | has publication date"
       ],
       "usage": [
-        "prism:publicationDate | count | xsd:integer | 300767",
+        "prism:publicationDate | count | xsd:integer | 300684",
         "prism:publicationDate | domain | fabio:Abstract | 580",
         "prism:publicationDate | domain | fabio:Addendum | 6",
         "prism:publicationDate | domain | fabio:Article | 56",
@@ -2057,19 +2057,19 @@
         "prism:publicationDate | domain | fabio:Comment | 163",
         "prism:publicationDate | domain | fabio:Editorial | 24",
         "prism:publicationDate | domain | fabio:Expression | 268",
-        "prism:publicationDate | domain | fabio:JournalArticle | 256514",
+        "prism:publicationDate | domain | fabio:JournalArticle | 256433",
         "prism:publicationDate | domain | fabio:LectureNotes | 4",
         "prism:publicationDate | domain | fabio:Letter | 1238",
         "prism:publicationDate | domain | fabio:NewsItem | 19",
         "prism:publicationDate | domain | fabio:RapidCommunication | 29",
         "prism:publicationDate | domain | fabio:ReportDocument | 40973",
-        "prism:publicationDate | domain | fabio:ReviewArticle | 274",
-        "prism:publicationDate | range | xsd:date | 300767"
+        "prism:publicationDate | domain | fabio:ReviewArticle | 272",
+        "prism:publicationDate | range | xsd:date | 300684"
       ]
     },
     "prism:startingPage": {
       "tag": "prop",
-      "count": 26044,
+      "count": 25978,
       "definition": [
         "prism:startingPage | rdf:type | rdf:Property",
         "prism:startingPage | rdf:type | owl:DatatypeProperty",
@@ -2078,14 +2078,14 @@
         "prism:startingPage | rdfs:label | starting page"
       ],
       "usage": [
-        "prism:startingPage | count | xsd:integer | 26044",
-        "prism:startingPage | domain | fabio:Manifestation | 26044",
-        "prism:startingPage | range | xsd:string | 26044"
+        "prism:startingPage | count | xsd:integer | 25978",
+        "prism:startingPage | domain | fabio:Manifestation | 25978",
+        "prism:startingPage | range | xsd:string | 25978"
       ]
     },
     "prism:volume": {
       "tag": "prop",
-      "count": 40078,
+      "count": 39995,
       "definition": [
         "prism:volume | rdf:type | rdf:Property",
         "prism:volume | rdf:type | owl:DatatypeProperty",
@@ -2095,20 +2095,20 @@
         "prism:volume | rdfs:subPropertyOf | dcterms:identifier"
       ],
       "usage": [
-        "prism:volume | count | xsd:integer | 40078",
+        "prism:volume | count | xsd:integer | 39995",
         "prism:volume | domain | fabio:Abstract | 8",
         "prism:volume | domain | fabio:Addendum | 6",
         "prism:volume | domain | fabio:Article | 5",
         "prism:volume | domain | fabio:BriefReport | 619",
         "prism:volume | domain | fabio:Editorial | 3",
         "prism:volume | domain | fabio:Expression | 250",
-        "prism:volume | domain | fabio:JournalArticle | 38595",
+        "prism:volume | domain | fabio:JournalArticle | 38514",
         "prism:volume | domain | fabio:Letter | 125",
         "prism:volume | domain | fabio:NewsItem | 1",
         "prism:volume | domain | fabio:RapidCommunication | 29",
         "prism:volume | domain | fabio:ReportDocument | 166",
-        "prism:volume | domain | fabio:ReviewArticle | 271",
-        "prism:volume | range | xsd:string | 40078"
+        "prism:volume | domain | fabio:ReviewArticle | 269",
+        "prism:volume | range | xsd:string | 39995"
       ]
     },
     "IAO:0000136": {
@@ -2126,7 +2126,7 @@
     },
     "dcterms:abstract": {
       "tag": "prop",
-      "count": 288980,
+      "count": 288897,
       "definition": [
         "dcterms:abstract | rdf:type | rdf:Property",
         "dcterms:abstract | rdf:type | owl:DatatypeProperty",
@@ -2134,7 +2134,7 @@
         "dcterms:abstract | rdfs:label | abstract"
       ],
       "usage": [
-        "dcterms:abstract | count | xsd:integer | 288980",
+        "dcterms:abstract | count | xsd:integer | 288897",
         "dcterms:abstract | domain | fabio:Abstract | 510",
         "dcterms:abstract | domain | fabio:Addendum | 6",
         "dcterms:abstract | domain | fabio:Article | 46",
@@ -2142,15 +2142,15 @@
         "dcterms:abstract | domain | fabio:Comment | 75",
         "dcterms:abstract | domain | fabio:Editorial | 14",
         "dcterms:abstract | domain | fabio:Expression | 147",
-        "dcterms:abstract | domain | fabio:JournalArticle | 247711",
+        "dcterms:abstract | domain | fabio:JournalArticle | 247630",
         "dcterms:abstract | domain | fabio:LectureNotes | 4",
         "dcterms:abstract | domain | fabio:Letter | 241",
         "dcterms:abstract | domain | fabio:NewsItem | 2",
         "dcterms:abstract | domain | fabio:RapidCommunication | 29",
         "dcterms:abstract | domain | fabio:ReportDocument | 39330",
-        "dcterms:abstract | domain | fabio:ReviewArticle | 271",
+        "dcterms:abstract | domain | fabio:ReviewArticle | 269",
         "dcterms:abstract | domain | owl:Ontology | 1",
-        "dcterms:abstract | range | xsd:string | 288980"
+        "dcterms:abstract | range | xsd:string | 288897"
       ]
     },
     "dcterms:contributor": {
@@ -2199,7 +2199,7 @@
     },
     "dcterms:hasPart": {
       "tag": "prop",
-      "count": 2631072,
+      "count": 2628155,
       "definition": [
         "dcterms:hasPart | rdf:type | rdf:Property",
         "dcterms:hasPart | rdf:type | owl:ObjectProperty",
@@ -2208,19 +2208,19 @@
         "dcterms:hasPart | rdfs:label | has part"
       ],
       "usage": [
-        "dcterms:hasPart | count | xsd:integer | 2631072",
+        "dcterms:hasPart | count | xsd:integer | 2628155",
         "dcterms:hasPart | domain | doco:Abstract | 254064",
         "dcterms:hasPart | domain | doco:Appendix | 1190",
-        "dcterms:hasPart | domain | doco:CaptionedBox | 26132",
-        "dcterms:hasPart | domain | doco:FigureBox | 470842",
+        "dcterms:hasPart | domain | doco:CaptionedBox | 26078",
+        "dcterms:hasPart | domain | doco:FigureBox | 469864",
         "dcterms:hasPart | domain | doco:ListOfOrganizations | 238830",
-        "dcterms:hasPart | domain | doco:Section | 1546201",
-        "dcterms:hasPart | domain | doco:TableBox | 93757",
+        "dcterms:hasPart | domain | doco:Section | 1544574",
+        "dcterms:hasPart | domain | doco:TableBox | 93499",
         "dcterms:hasPart | domain | doco:TextBox | 56",
-        "dcterms:hasPart | range | deo:Caption | 285081",
-        "dcterms:hasPart | range | doco:Label | 509985",
-        "dcterms:hasPart | range | doco:SectionLabel | 1813443",
-        "dcterms:hasPart | range | sibilo:TableFooter | 22563"
+        "dcterms:hasPart | range | deo:Caption | 284458",
+        "dcterms:hasPart | range | doco:Label | 509389",
+        "dcterms:hasPart | range | doco:SectionLabel | 1811789",
+        "dcterms:hasPart | range | sibilo:TableFooter | 22519"
       ]
     },
     "dcterms:hasVersion": {
@@ -2259,7 +2259,7 @@
     },
     "dcterms:isReferencedBy": {
       "tag": "prop",
-      "count": 314123,
+      "count": 314040,
       "definition": [
         "dcterms:isReferencedBy | rdf:type | rdf:Property",
         "dcterms:isReferencedBy | rdf:type | owl:DatatypeProperty",
@@ -2267,7 +2267,7 @@
         "dcterms:isReferencedBy | rdfs:label | is referenced by"
       ],
       "usage": [
-        "dcterms:isReferencedBy | count | xsd:integer | 314123",
+        "dcterms:isReferencedBy | count | xsd:integer | 314040",
         "dcterms:isReferencedBy | domain | fabio:Abstract | 582",
         "dcterms:isReferencedBy | domain | fabio:Addendum | 6",
         "dcterms:isReferencedBy | domain | fabio:Article | 57",
@@ -2275,20 +2275,20 @@
         "dcterms:isReferencedBy | domain | fabio:Comment | 163",
         "dcterms:isReferencedBy | domain | fabio:Editorial | 26",
         "dcterms:isReferencedBy | domain | fabio:Expression | 244",
-        "dcterms:isReferencedBy | domain | fabio:JournalArticle | 268653",
+        "dcterms:isReferencedBy | domain | fabio:JournalArticle | 268572",
         "dcterms:isReferencedBy | domain | fabio:LectureNotes | 4",
         "dcterms:isReferencedBy | domain | fabio:Letter | 1251",
         "dcterms:isReferencedBy | domain | fabio:NewsItem | 19",
         "dcterms:isReferencedBy | domain | fabio:RapidCommunication | 36",
         "dcterms:isReferencedBy | domain | fabio:ReportDocument | 42197",
-        "dcterms:isReferencedBy | domain | fabio:ReviewArticle | 267",
-        "dcterms:isReferencedBy | range | owl:NamedIndividual | 314123",
-        "dcterms:isReferencedBy | range | sibilo:CitingSource | 314123"
+        "dcterms:isReferencedBy | domain | fabio:ReviewArticle | 265",
+        "dcterms:isReferencedBy | range | owl:NamedIndividual | 314040",
+        "dcterms:isReferencedBy | range | sibilo:CitingSource | 314040"
       ]
     },
     "dcterms:title": {
       "tag": "prop",
-      "count": 300765,
+      "count": 300682,
       "definition": [
         "dcterms:title | rdf:type | rdf:Property",
         "dcterms:title | rdf:type | owl:DatatypeProperty",
@@ -2297,7 +2297,7 @@
         "schema:name | owl:equivalentProperty | dcterms:title"
       ],
       "usage": [
-        "dcterms:title | count | xsd:integer | 300765",
+        "dcterms:title | count | xsd:integer | 300682",
         "dcterms:title | domain | fabio:Abstract | 580",
         "dcterms:title | domain | fabio:Addendum | 6",
         "dcterms:title | domain | fabio:Article | 56",
@@ -2305,20 +2305,20 @@
         "dcterms:title | domain | fabio:Comment | 163",
         "dcterms:title | domain | fabio:Editorial | 24",
         "dcterms:title | domain | fabio:Expression | 268",
-        "dcterms:title | domain | fabio:JournalArticle | 256511",
+        "dcterms:title | domain | fabio:JournalArticle | 256430",
         "dcterms:title | domain | fabio:LectureNotes | 4",
         "dcterms:title | domain | fabio:Letter | 1238",
         "dcterms:title | domain | fabio:NewsItem | 19",
         "dcterms:title | domain | fabio:RapidCommunication | 29",
         "dcterms:title | domain | fabio:ReportDocument | 40973",
-        "dcterms:title | domain | fabio:ReviewArticle | 274",
+        "dcterms:title | domain | fabio:ReviewArticle | 272",
         "dcterms:title | domain | owl:Ontology | 1",
-        "dcterms:title | range | xsd:string | 300765"
+        "dcterms:title | range | xsd:string | 300682"
       ]
     },
     "fabio:hasNLMJournalTitleAbbreviation": {
       "tag": "prop",
-      "count": 300767,
+      "count": 300684,
       "definition": [
         "fabio:hasNLMJournalTitleAbbreviation | rdf:type | rdf:Property",
         "fabio:hasNLMJournalTitleAbbreviation | rdf:type | owl:DatatypeProperty",
@@ -2328,7 +2328,7 @@
         "fabio:hasNLMJournalTitleAbbreviation | rdfs:subPropertyOf | dcterms:identifier"
       ],
       "usage": [
-        "fabio:hasNLMJournalTitleAbbreviation | count | xsd:integer | 300767",
+        "fabio:hasNLMJournalTitleAbbreviation | count | xsd:integer | 300684",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:Abstract | 580",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:Addendum | 6",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:Article | 56",
@@ -2336,19 +2336,47 @@
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:Comment | 163",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:Editorial | 24",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:Expression | 268",
-        "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:JournalArticle | 256514",
+        "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:JournalArticle | 256433",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:LectureNotes | 4",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:Letter | 1238",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:NewsItem | 19",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:RapidCommunication | 29",
         "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:ReportDocument | 40973",
-        "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:ReviewArticle | 274",
-        "fabio:hasNLMJournalTitleAbbreviation | range | xsd:string | 300767"
+        "fabio:hasNLMJournalTitleAbbreviation | domain | fabio:ReviewArticle | 272",
+        "fabio:hasNLMJournalTitleAbbreviation | range | xsd:string | 300684"
+      ]
+    },
+    "fabio:hasPublicationYear": {
+      "tag": "prop",
+      "count": 300684,
+      "definition": [
+        "fabio:hasPublicationYear | rdf:type | rdf:Property",
+        "fabio:hasPublicationYear | rdf:type | owl:DatatypeProperty",
+        "fabio:hasPublicationYear | rdfs:isDefinedBy | fabio:",
+        "fabio:hasPublicationYear | rdfs:label | has publication year"
+      ],
+      "usage": [
+        "fabio:hasPublicationYear | count | xsd:integer | 300684",
+        "fabio:hasPublicationYear | domain | fabio:Abstract | 580",
+        "fabio:hasPublicationYear | domain | fabio:Addendum | 6",
+        "fabio:hasPublicationYear | domain | fabio:Article | 56",
+        "fabio:hasPublicationYear | domain | fabio:BriefReport | 619",
+        "fabio:hasPublicationYear | domain | fabio:Comment | 163",
+        "fabio:hasPublicationYear | domain | fabio:Editorial | 24",
+        "fabio:hasPublicationYear | domain | fabio:Expression | 268",
+        "fabio:hasPublicationYear | domain | fabio:JournalArticle | 256433",
+        "fabio:hasPublicationYear | domain | fabio:LectureNotes | 4",
+        "fabio:hasPublicationYear | domain | fabio:Letter | 1238",
+        "fabio:hasPublicationYear | domain | fabio:NewsItem | 19",
+        "fabio:hasPublicationYear | domain | fabio:RapidCommunication | 29",
+        "fabio:hasPublicationYear | domain | fabio:ReportDocument | 40973",
+        "fabio:hasPublicationYear | domain | fabio:ReviewArticle | 272",
+        "fabio:hasPublicationYear | range | xsd:string | 300684"
       ]
     },
     "fabio:hasPubMedCentralId": {
       "tag": "prop",
-      "count": 115642,
+      "count": 115559,
       "definition": [
         "fabio:hasPubMedCentralId | rdf:type | rdf:Property",
         "fabio:hasPubMedCentralId | rdf:type | owl:DatatypeProperty",
@@ -2358,7 +2386,7 @@
         "fabio:hasPubMedCentralId | rdfs:subPropertyOf | dcterms:identifier"
       ],
       "usage": [
-        "fabio:hasPubMedCentralId | count | xsd:integer | 115642",
+        "fabio:hasPubMedCentralId | count | xsd:integer | 115559",
         "fabio:hasPubMedCentralId | domain | fabio:Abstract | 8",
         "fabio:hasPubMedCentralId | domain | fabio:Addendum | 6",
         "fabio:hasPubMedCentralId | domain | fabio:Article | 16",
@@ -2366,19 +2394,19 @@
         "fabio:hasPubMedCentralId | domain | fabio:Comment | 51",
         "fabio:hasPubMedCentralId | domain | fabio:Editorial | 3",
         "fabio:hasPubMedCentralId | domain | fabio:Expression | 253",
-        "fabio:hasPubMedCentralId | domain | fabio:JournalArticle | 103616",
+        "fabio:hasPubMedCentralId | domain | fabio:JournalArticle | 103535",
         "fabio:hasPubMedCentralId | domain | fabio:LectureNotes | 1",
         "fabio:hasPubMedCentralId | domain | fabio:Letter | 354",
         "fabio:hasPubMedCentralId | domain | fabio:NewsItem | 1",
         "fabio:hasPubMedCentralId | domain | fabio:RapidCommunication | 29",
         "fabio:hasPubMedCentralId | domain | fabio:ReportDocument | 10413",
-        "fabio:hasPubMedCentralId | domain | fabio:ReviewArticle | 272",
-        "fabio:hasPubMedCentralId | range | xsd:string | 115642"
+        "fabio:hasPubMedCentralId | domain | fabio:ReviewArticle | 270",
+        "fabio:hasPubMedCentralId | range | xsd:string | 115559"
       ]
     },
     "fabio:hasPubMedId": {
       "tag": "prop",
-      "count": 300126,
+      "count": 300043,
       "definition": [
         "fabio:hasPubMedId | rdf:type | rdf:Property",
         "fabio:hasPubMedId | rdf:type | owl:DatatypeProperty",
@@ -2388,7 +2416,7 @@
         "fabio:hasPubMedId | rdfs:subPropertyOf | dcterms:identifier"
       ],
       "usage": [
-        "fabio:hasPubMedId | count | xsd:integer | 300126",
+        "fabio:hasPubMedId | count | xsd:integer | 300043",
         "fabio:hasPubMedId | domain | fabio:Abstract | 580",
         "fabio:hasPubMedId | domain | fabio:Addendum | 6",
         "fabio:hasPubMedId | domain | fabio:Article | 56",
@@ -2396,47 +2424,19 @@
         "fabio:hasPubMedId | domain | fabio:Comment | 163",
         "fabio:hasPubMedId | domain | fabio:Editorial | 24",
         "fabio:hasPubMedId | domain | fabio:Expression | 243",
-        "fabio:hasPubMedId | domain | fabio:JournalArticle | 255948",
+        "fabio:hasPubMedId | domain | fabio:JournalArticle | 255867",
         "fabio:hasPubMedId | domain | fabio:LectureNotes | 4",
         "fabio:hasPubMedId | domain | fabio:Letter | 1237",
         "fabio:hasPubMedId | domain | fabio:NewsItem | 19",
         "fabio:hasPubMedId | domain | fabio:RapidCommunication | 29",
         "fabio:hasPubMedId | domain | fabio:ReportDocument | 40956",
-        "fabio:hasPubMedId | domain | fabio:ReviewArticle | 264",
-        "fabio:hasPubMedId | range | xsd:string | 300126"
-      ]
-    },
-    "fabio:hasPublicationYear": {
-      "tag": "prop",
-      "count": 300767,
-      "definition": [
-        "fabio:hasPublicationYear | rdf:type | rdf:Property",
-        "fabio:hasPublicationYear | rdf:type | owl:DatatypeProperty",
-        "fabio:hasPublicationYear | rdfs:isDefinedBy | fabio:",
-        "fabio:hasPublicationYear | rdfs:label | has publication year"
-      ],
-      "usage": [
-        "fabio:hasPublicationYear | count | xsd:integer | 300767",
-        "fabio:hasPublicationYear | domain | fabio:Abstract | 580",
-        "fabio:hasPublicationYear | domain | fabio:Addendum | 6",
-        "fabio:hasPublicationYear | domain | fabio:Article | 56",
-        "fabio:hasPublicationYear | domain | fabio:BriefReport | 619",
-        "fabio:hasPublicationYear | domain | fabio:Comment | 163",
-        "fabio:hasPublicationYear | domain | fabio:Editorial | 24",
-        "fabio:hasPublicationYear | domain | fabio:Expression | 268",
-        "fabio:hasPublicationYear | domain | fabio:JournalArticle | 256514",
-        "fabio:hasPublicationYear | domain | fabio:LectureNotes | 4",
-        "fabio:hasPublicationYear | domain | fabio:Letter | 1238",
-        "fabio:hasPublicationYear | domain | fabio:NewsItem | 19",
-        "fabio:hasPublicationYear | domain | fabio:RapidCommunication | 29",
-        "fabio:hasPublicationYear | domain | fabio:ReportDocument | 40973",
-        "fabio:hasPublicationYear | domain | fabio:ReviewArticle | 274",
-        "fabio:hasPublicationYear | range | xsd:string | 300767"
+        "fabio:hasPubMedId | domain | fabio:ReviewArticle | 262",
+        "fabio:hasPubMedId | range | xsd:string | 300043"
       ]
     },
     "frbr:embodiment": {
       "tag": "prop",
-      "count": 26044,
+      "count": 25978,
       "definition": [
         "frbr:embodiment | rdf:type | rdf:Property",
         "frbr:embodiment | rdf:type | owl:ObjectProperty",
@@ -2445,20 +2445,20 @@
         "frbr:embodiment | rdfs:label | embodiment"
       ],
       "usage": [
-        "frbr:embodiment | count | xsd:integer | 26044",
+        "frbr:embodiment | count | xsd:integer | 25978",
         "frbr:embodiment | domain | fabio:Abstract | 8",
         "frbr:embodiment | domain | fabio:Addendum | 2",
         "frbr:embodiment | domain | fabio:Article | 5",
         "frbr:embodiment | domain | fabio:BriefReport | 414",
         "frbr:embodiment | domain | fabio:Editorial | 2",
         "frbr:embodiment | domain | fabio:Expression | 115",
-        "frbr:embodiment | domain | fabio:JournalArticle | 25160",
+        "frbr:embodiment | domain | fabio:JournalArticle | 25095",
         "frbr:embodiment | domain | fabio:Letter | 99",
         "frbr:embodiment | domain | fabio:NewsItem | 1",
         "frbr:embodiment | domain | fabio:RapidCommunication | 29",
         "frbr:embodiment | domain | fabio:ReportDocument | 70",
-        "frbr:embodiment | domain | fabio:ReviewArticle | 139",
-        "frbr:embodiment | range | fabio:Manifestation | 26044"
+        "frbr:embodiment | domain | fabio:ReviewArticle | 138",
+        "frbr:embodiment | range | fabio:Manifestation | 25978"
       ]
     },
     "frbr:realizationOf": {
@@ -2494,7 +2494,7 @@
     },
     "po:contains": {
       "tag": "prop",
-      "count": 27140027,
+      "count": 27109454,
       "definition": [
         "po:contains | rdf:type | rdf:Property",
         "po:contains | rdf:type | owl:ObjectProperty",
@@ -2503,26 +2503,26 @@
         "po:contains | rdfs:label | contains"
       ],
       "usage": [
-        "po:contains | count | xsd:integer | 27140027",
-        "po:contains | domain | deo:Caption | 2122097",
-        "po:contains | domain | deo:DiscourseElement | 354137",
-        "po:contains | domain | doco:Abstract | 302959",
+        "po:contains | count | xsd:integer | 27109454",
+        "po:contains | domain | deo:Caption | 2118456",
+        "po:contains | domain | deo:DiscourseElement | 353616",
+        "po:contains | domain | doco:Abstract | 302807",
         "po:contains | domain | doco:Appendix | 4463",
-        "po:contains | domain | doco:BackMatter | 151194",
+        "po:contains | domain | doco:BackMatter | 150944",
         "po:contains | domain | doco:BlockQuotation | 22",
-        "po:contains | domain | doco:BodyMatter | 1265575",
-        "po:contains | domain | doco:CaptionedBox | 51486",
-        "po:contains | domain | doco:FrontMatter | 839809",
+        "po:contains | domain | doco:BodyMatter | 1265114",
+        "po:contains | domain | doco:CaptionedBox | 51366",
+        "po:contains | domain | doco:FrontMatter | 839643",
         "po:contains | domain | doco:Glossary | 160",
         "po:contains | domain | doco:List | 6115680",
         "po:contains | domain | doco:ListOfOrganizations | 411509",
-        "po:contains | domain | doco:Paragraph | 10375211",
-        "po:contains | domain | doco:Section | 2910542",
-        "po:contains | domain | doco:SectionLabel | 790085",
+        "po:contains | domain | doco:Paragraph | 10357860",
+        "po:contains | domain | doco:Section | 2905876",
+        "po:contains | domain | doco:SectionLabel | 788428",
         "po:contains | domain | doco:Table | 46",
-        "po:contains | domain | doco:TableBox | 258379",
-        "po:contains | domain | doco:TextBox | 1053",
-        "po:contains | domain | doco:Title | 300767",
+        "po:contains | domain | doco:TableBox | 257462",
+        "po:contains | domain | doco:TextBox | 1052",
+        "po:contains | domain | doco:Title | 300684",
         "po:contains | domain | fabio:Abstract | 1165",
         "po:contains | domain | fabio:Addendum | 18",
         "po:contains | domain | fabio:Article | 113",
@@ -2530,52 +2530,52 @@
         "po:contains | domain | fabio:Comment | 326",
         "po:contains | domain | fabio:Editorial | 51",
         "po:contains | domain | fabio:Expression | 759",
-        "po:contains | domain | fabio:JournalArticle | 562122",
+        "po:contains | domain | fabio:JournalArticle | 561878",
         "po:contains | domain | fabio:LectureNotes | 8",
         "po:contains | domain | fabio:Letter | 2628",
         "po:contains | domain | fabio:NewsItem | 39",
         "po:contains | domain | fabio:RapidCommunication | 87",
         "po:contains | domain | fabio:ReportDocument | 82152",
-        "po:contains | domain | fabio:ReviewArticle | 868",
+        "po:contains | domain | fabio:ReviewArticle | 862",
         "po:contains | domain | xsd:anyURI | 60",
-        "po:contains | domain | sibilo:FloatMatter | 91560",
-        "po:contains | domain | sibilo:ListItemBlock | 29895",
-        "po:contains | domain | sibilo:MediaBlock | 44379",
+        "po:contains | domain | sibilo:FloatMatter | 91550",
+        "po:contains | domain | sibilo:ListItemBlock | 29875",
+        "po:contains | domain | sibilo:MediaBlock | 44266",
         "po:contains | domain | sibilo:ObjectIdBlock | 2408",
-        "po:contains | domain | sibilo:TableFooter | 64261",
-        "po:contains | range | deo:DiscourseElement | 104723",
-        "po:contains | range | doco:Abstract | 288979",
+        "po:contains | domain | sibilo:TableFooter | 64067",
+        "po:contains | range | deo:DiscourseElement | 104592",
+        "po:contains | range | doco:Abstract | 288896",
         "po:contains | range | doco:Appendix | 2095",
-        "po:contains | range | doco:BackMatter | 38516",
+        "po:contains | range | doco:BackMatter | 38433",
         "po:contains | range | doco:BlockQuotation | 16",
-        "po:contains | range | doco:BodyMatter | 299176",
-        "po:contains | range | doco:CaptionedBox | 14200",
-        "po:contains | range | doco:FigureBox | 236432",
-        "po:contains | range | doco:FrontMatter | 300767",
+        "po:contains | range | doco:BodyMatter | 299093",
+        "po:contains | range | doco:CaptionedBox | 14173",
+        "po:contains | range | doco:FigureBox | 235943",
+        "po:contains | range | doco:FrontMatter | 300684",
         "po:contains | range | doco:Glossary | 156",
         "po:contains | range | doco:List | 791538",
         "po:contains | range | doco:ListOfAuthors | 260582",
         "po:contains | range | doco:ListOfOrganizations | 238830",
-        "po:contains | range | doco:ListOfReferences | 38842",
-        "po:contains | range | doco:Paragraph | 1953869",
-        "po:contains | range | doco:Section | 1581941",
-        "po:contains | range | doco:Sentence | 13782761",
+        "po:contains | range | doco:ListOfReferences | 38759",
+        "po:contains | range | doco:Paragraph | 1950720",
+        "po:contains | range | doco:Section | 1580312",
+        "po:contains | range | doco:Sentence | 13759264",
         "po:contains | range | doco:Table | 27",
-        "po:contains | range | doco:TableBox | 36864",
-        "po:contains | range | doco:TextBox | 313",
-        "po:contains | range | doco:Title | 300767",
-        "po:contains | range | sibilo:FloatMatter | 13831",
-        "po:contains | range | sibilo:ListItemBlock | 23051",
-        "po:contains | range | sibilo:MediaBlock | 43775",
+        "po:contains | range | doco:TableBox | 36757",
+        "po:contains | range | doco:TextBox | 312",
+        "po:contains | range | doco:Title | 300684",
+        "po:contains | range | sibilo:FloatMatter | 13830",
+        "po:contains | range | sibilo:ListItemBlock | 23037",
+        "po:contains | range | sibilo:MediaBlock | 43662",
         "po:contains | range | sibilo:ObjectIdBlock | 2408",
-        "po:contains | range | sibilo:TableCellValues | 65113",
-        "po:contains | range | sibilo:TableColumnName | 193266",
+        "po:contains | range | sibilo:TableCellValues | 64650",
+        "po:contains | range | sibilo:TableColumnName | 192812",
         "po:contains | range | sibilo:WordSequence | 6527189"
       ]
     },
     "skos:altLabel": {
       "tag": "prop",
-      "count": 2386499,
+      "count": 2385674,
       "definition": [
         "skos:altLabel | rdf:type | rdf:Property",
         "skos:altLabel | rdf:type | owl:AnnotationProperty",
@@ -2584,9 +2584,9 @@
         "skos:altLabel | rdfs:subPropertyOf | rdfs:label"
       ],
       "usage": [
-        "skos:altLabel | count | xsd:integer | 2386499",
-        "skos:altLabel | domain | skos:Concept | 2386499",
-        "skos:altLabel | range | xsd:string | 2386499"
+        "skos:altLabel | count | xsd:integer | 2385674",
+        "skos:altLabel | domain | skos:Concept | 2385674",
+        "skos:altLabel | range | xsd:string | 2385674"
       ]
     },
     "skos:broader": {
@@ -2615,7 +2615,7 @@
     },
     "skos:notation": {
       "tag": "prop",
-      "count": 352879,
+      "count": 352629,
       "definition": [
         "skos:notation | rdf:type | rdf:Property",
         "skos:notation | rdf:type | owl:DatatypeProperty",
@@ -2624,14 +2624,14 @@
         "skos:notation | rdfs:label | notation"
       ],
       "usage": [
-        "skos:notation | count | xsd:integer | 352879",
-        "skos:notation | domain | skos:Concept | 352879",
-        "skos:notation | range | xsd:string | 352879"
+        "skos:notation | count | xsd:integer | 352629",
+        "skos:notation | domain | skos:Concept | 352629",
+        "skos:notation | range | xsd:string | 352629"
       ]
     },
     "skos:prefLabel": {
       "tag": "prop",
-      "count": 352854,
+      "count": 352604,
       "definition": [
         "skos:prefLabel | rdf:type | rdf:Property",
         "skos:prefLabel | rdf:type | owl:AnnotationProperty",
@@ -2640,14 +2640,14 @@
         "skos:prefLabel | rdfs:subPropertyOf | rdfs:label"
       ],
       "usage": [
-        "skos:prefLabel | count | xsd:integer | 352854",
-        "skos:prefLabel | domain | skos:Concept | 352854",
-        "skos:prefLabel | range | xsd:string | 352854"
+        "skos:prefLabel | count | xsd:integer | 352604",
+        "skos:prefLabel | domain | skos:Concept | 352604",
+        "skos:prefLabel | range | xsd:string | 352604"
       ]
     },
     "cnt:chars": {
       "tag": "prop",
-      "count": 22393983,
+      "count": 22368946,
       "definition": [
         "cnt:chars | rdf:type | rdf:Property",
         "cnt:chars | rdf:type | owl:DatatypeProperty",
@@ -2656,21 +2656,21 @@
         "cnt:chars | rdfs:label | Character sequence"
       ],
       "usage": [
-        "cnt:chars | count | xsd:integer | 22393983",
-        "cnt:chars | domain | deo:Caption | 14200",
-        "cnt:chars | domain | doco:Label | 509985",
+        "cnt:chars | count | xsd:integer | 22368946",
+        "cnt:chars | domain | deo:Caption | 14173",
+        "cnt:chars | domain | doco:Label | 509389",
         "cnt:chars | domain | doco:ListOfAuthors | 260582",
         "cnt:chars | domain | doco:SectionLabel | 1040887",
-        "cnt:chars | domain | doco:Sentence | 13782761",
-        "cnt:chars | domain | sibilo:TableCellValues | 65113",
-        "cnt:chars | domain | sibilo:TableColumnName | 193266",
+        "cnt:chars | domain | doco:Sentence | 13759264",
+        "cnt:chars | domain | sibilo:TableCellValues | 64650",
+        "cnt:chars | domain | sibilo:TableColumnName | 192812",
         "cnt:chars | domain | sibilo:WordSequence | 6527189",
-        "cnt:chars | range | xsd:string | 22393983"
+        "cnt:chars | range | xsd:string | 22368946"
       ]
     },
     "oa:end": {
       "tag": "prop",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "oa:end | rdf:type | rdf:Property",
         "oa:end | rdf:type | owl:DatatypeProperty",
@@ -2679,14 +2679,14 @@
         "oa:end | rdfs:label | end"
       ],
       "usage": [
-        "oa:end | count | xsd:integer | 115333426",
-        "oa:end | domain | oa:TextPositionSelector | 115333426",
-        "oa:end | range | xsd:integer | 115333426"
+        "oa:end | count | xsd:integer | 115177660",
+        "oa:end | domain | oa:TextPositionSelector | 115177660",
+        "oa:end | range | xsd:integer | 115177660"
       ]
     },
     "oa:exact": {
       "tag": "prop",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "oa:exact | rdf:type | rdf:Property",
         "oa:exact | rdf:type | owl:DatatypeProperty",
@@ -2695,14 +2695,14 @@
         "oa:exact | rdfs:label | exact"
       ],
       "usage": [
-        "oa:exact | count | xsd:integer | 115333426",
-        "oa:exact | domain | oa:TextPositionSelector | 115333426",
-        "oa:exact | range | xsd:string | 115333426"
+        "oa:exact | count | xsd:integer | 115177660",
+        "oa:exact | domain | oa:TextPositionSelector | 115177660",
+        "oa:exact | range | xsd:string | 115177660"
       ]
     },
     "oa:hasBody": {
       "tag": "prop",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "oa:hasBody | rdf:type | rdf:Property",
         "oa:hasBody | rdf:type | owl:DatatypeProperty",
@@ -2711,14 +2711,14 @@
         "oa:hasBody | rdfs:label | has body"
       ],
       "usage": [
-        "oa:hasBody | count | xsd:integer | 115333426",
-        "oa:hasBody | domain | sibilo:NexAnnotation | 115333426",
-        "oa:hasBody | range | skos:Concept | 115333426"
+        "oa:hasBody | count | xsd:integer | 115177660",
+        "oa:hasBody | domain | sibilo:NexAnnotation | 115177660",
+        "oa:hasBody | range | skos:Concept | 115177660"
       ]
     },
     "oa:hasSelector": {
       "tag": "prop",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "oa:hasSelector | rdf:type | rdf:Property",
         "oa:hasSelector | rdf:type | owl:DatatypeProperty",
@@ -2727,14 +2727,14 @@
         "oa:hasSelector | rdfs:label | has selector"
       ],
       "usage": [
-        "oa:hasSelector | count | xsd:integer | 115333426",
-        "oa:hasSelector | domain | sibilo:AnnotationTarget | 115333426",
-        "oa:hasSelector | range | oa:TextPositionSelector | 115333426"
+        "oa:hasSelector | count | xsd:integer | 115177660",
+        "oa:hasSelector | domain | sibilo:AnnotationTarget | 115177660",
+        "oa:hasSelector | range | oa:TextPositionSelector | 115177660"
       ]
     },
     "oa:hasSource": {
       "tag": "prop",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "oa:hasSource | rdf:type | rdf:Property",
         "oa:hasSource | rdf:type | owl:DatatypeProperty",
@@ -2743,17 +2743,17 @@
         "oa:hasSource | rdfs:label | has source"
       ],
       "usage": [
-        "oa:hasSource | count | xsd:integer | 115333426",
-        "oa:hasSource | domain | sibilo:AnnotationTarget | 115333426",
-        "oa:hasSource | range | doco:Sentence | 96617457",
-        "oa:hasSource | range | sibilo:TableCellValues | 1050868",
-        "oa:hasSource | range | sibilo:TableColumnName | 152334",
+        "oa:hasSource | count | xsd:integer | 115177660",
+        "oa:hasSource | domain | sibilo:AnnotationTarget | 115177660",
+        "oa:hasSource | range | doco:Sentence | 96463911",
+        "oa:hasSource | range | sibilo:TableCellValues | 1048891",
+        "oa:hasSource | range | sibilo:TableColumnName | 152091",
         "oa:hasSource | range | sibilo:WordSequence | 17512767"
       ]
     },
     "oa:hasTarget": {
       "tag": "prop",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "oa:hasTarget | rdf:type | rdf:Property",
         "oa:hasTarget | rdf:type | owl:DatatypeProperty",
@@ -2762,14 +2762,14 @@
         "oa:hasTarget | rdfs:label | has target"
       ],
       "usage": [
-        "oa:hasTarget | count | xsd:integer | 115333426",
-        "oa:hasTarget | domain | sibilo:NexAnnotation | 115333426",
-        "oa:hasTarget | range | sibilo:AnnotationTarget | 115333426"
+        "oa:hasTarget | count | xsd:integer | 115177660",
+        "oa:hasTarget | domain | sibilo:NexAnnotation | 115177660",
+        "oa:hasTarget | range | sibilo:AnnotationTarget | 115177660"
       ]
     },
     "oa:start": {
       "tag": "prop",
-      "count": 115333426,
+      "count": 115177660,
       "definition": [
         "oa:start | rdf:type | rdf:Property",
         "oa:start | rdf:type | owl:DatatypeProperty",
@@ -2778,14 +2778,14 @@
         "oa:start | rdfs:label | start"
       ],
       "usage": [
-        "oa:start | count | xsd:integer | 115333426",
-        "oa:start | domain | oa:TextPositionSelector | 115333426",
-        "oa:start | range | xsd:integer | 115333426"
+        "oa:start | count | xsd:integer | 115177660",
+        "oa:start | domain | oa:TextPositionSelector | 115177660",
+        "oa:start | range | xsd:integer | 115177660"
       ]
     },
     "sibilo:hasAnnotation": {
       "tag": "prop",
-      "count": 115334176,
+      "count": 115178410,
       "definition": [
         "sibilo:hasAnnotation | rdf:type | rdf:Property",
         "sibilo:hasAnnotation | rdf:type | owl:ObjectProperty",
@@ -2797,7 +2797,7 @@
         "sibilo:hasAnnotation | owl:inverseOf | IAO:0000136"
       ],
       "usage": [
-        "sibilo:hasAnnotation | count | xsd:integer | 115334176",
+        "sibilo:hasAnnotation | count | xsd:integer | 115178410",
         "sibilo:hasAnnotation | domain | fabio:Abstract | 56853",
         "sibilo:hasAnnotation | domain | fabio:Addendum | 5072",
         "sibilo:hasAnnotation | domain | fabio:Article | 9209",
@@ -2805,19 +2805,19 @@
         "sibilo:hasAnnotation | domain | fabio:Comment | 11090",
         "sibilo:hasAnnotation | domain | fabio:Editorial | 4725",
         "sibilo:hasAnnotation | domain | fabio:Expression | 150309",
-        "sibilo:hasAnnotation | domain | fabio:JournalArticle | 107658048",
+        "sibilo:hasAnnotation | domain | fabio:JournalArticle | 107506257",
         "sibilo:hasAnnotation | domain | fabio:LectureNotes | 742",
         "sibilo:hasAnnotation | domain | fabio:Letter | 148808",
         "sibilo:hasAnnotation | domain | fabio:NewsItem | 1605",
         "sibilo:hasAnnotation | domain | fabio:RapidCommunication | 22170",
         "sibilo:hasAnnotation | domain | fabio:ReportDocument | 6168962",
-        "sibilo:hasAnnotation | domain | fabio:ReviewArticle | 571690",
-        "sibilo:hasAnnotation | range | sibilo:NexAnnotation | 115334176"
+        "sibilo:hasAnnotation | domain | fabio:ReviewArticle | 567715",
+        "sibilo:hasAnnotation | range | sibilo:NexAnnotation | 115178410"
       ]
     },
     "sibilo:inCollection": {
       "tag": "prop",
-      "count": 300767,
+      "count": 300684,
       "definition": [
         "sibilo:inCollection | rdf:type | rdf:Property",
         "sibilo:inCollection | rdf:type | owl:DatatypeProperty",
@@ -2829,7 +2829,7 @@
         "sibilo:inCollection | rdfs:subPropertyOf | schema:category"
       ],
       "usage": [
-        "sibilo:inCollection | count | xsd:integer | 300767",
+        "sibilo:inCollection | count | xsd:integer | 300684",
         "sibilo:inCollection | domain | fabio:Abstract | 580",
         "sibilo:inCollection | domain | fabio:Addendum | 6",
         "sibilo:inCollection | domain | fabio:Article | 56",
@@ -2837,33 +2837,14 @@
         "sibilo:inCollection | domain | fabio:Comment | 163",
         "sibilo:inCollection | domain | fabio:Editorial | 24",
         "sibilo:inCollection | domain | fabio:Expression | 268",
-        "sibilo:inCollection | domain | fabio:JournalArticle | 256514",
+        "sibilo:inCollection | domain | fabio:JournalArticle | 256433",
         "sibilo:inCollection | domain | fabio:LectureNotes | 4",
         "sibilo:inCollection | domain | fabio:Letter | 1238",
         "sibilo:inCollection | domain | fabio:NewsItem | 19",
         "sibilo:inCollection | domain | fabio:RapidCommunication | 29",
         "sibilo:inCollection | domain | fabio:ReportDocument | 40973",
-        "sibilo:inCollection | domain | fabio:ReviewArticle | 274",
-        "sibilo:inCollection | range | xsd:string | 300767"
-      ]
-    },
-    "sibilo:more_specific_than": {
-      "tag": "prop",
-      "count": 242922,
-      "definition": [
-        "sibilo:more_specific_than | rdf:type | rdf:Property",
-        "sibilo:more_specific_than | rdf:type | owl:ObjectProperty",
-        "sibilo:more_specific_than | rdfs:comment | Links two concepts. The subject concept is more specific than the object concept. The semantics is the similar to the skos:broader property but its label less ambiguous.",
-        "sibilo:more_specific_than | rdfs:domain | skos:Concept",
-        "sibilo:more_specific_than | rdfs:isDefinedBy | sibilo:",
-        "sibilo:more_specific_than | rdfs:label | more specific than",
-        "sibilo:more_specific_than | rdfs:range | skos:Concept",
-        "sibilo:more_specific_than | rdfs:subPropertyOf | skos:broader"
-      ],
-      "usage": [
-        "sibilo:more_specific_than | count | xsd:integer | 242922",
-        "sibilo:more_specific_than | domain | skos:Concept | 242922",
-        "sibilo:more_specific_than | range | skos:Concept | 242922"
+        "sibilo:inCollection | domain | fabio:ReviewArticle | 272",
+        "sibilo:inCollection | range | xsd:string | 300684"
       ]
     },
     "sibilo:more_specific_than_transitive": {
@@ -2878,9 +2859,28 @@
       ],
       "usage": []
     },
+    "sibilo:more_specific_than": {
+      "tag": "prop",
+      "count": 242728,
+      "definition": [
+        "sibilo:more_specific_than | rdf:type | rdf:Property",
+        "sibilo:more_specific_than | rdf:type | owl:ObjectProperty",
+        "sibilo:more_specific_than | rdfs:comment | Links two concepts. The subject concept is more specific than the object concept. The semantics is the similar to the skos:broader property but its label less ambiguous.",
+        "sibilo:more_specific_than | rdfs:domain | skos:Concept",
+        "sibilo:more_specific_than | rdfs:isDefinedBy | sibilo:",
+        "sibilo:more_specific_than | rdfs:label | more specific than",
+        "sibilo:more_specific_than | rdfs:range | skos:Concept",
+        "sibilo:more_specific_than | rdfs:subPropertyOf | skos:broader"
+      ],
+      "usage": [
+        "sibilo:more_specific_than | count | xsd:integer | 242728",
+        "sibilo:more_specific_than | domain | skos:Concept | 242728",
+        "sibilo:more_specific_than | range | skos:Concept | 242728"
+      ]
+    },
     "sibilo:ordinal": {
       "tag": "prop",
-      "count": 22108628,
+      "count": 22084214,
       "definition": [
         "sibilo:ordinal | rdf:type | rdf:Property",
         "sibilo:ordinal | rdf:type | owl:DatatypeProperty",
@@ -2888,23 +2888,23 @@
         "sibilo:ordinal | rdfs:domain | deo:DiscourseElement",
         "sibilo:ordinal | rdfs:isDefinedBy | sibilo:",
         "sibilo:ordinal | rdfs:label | ordinal",
-        "sibilo:ordinal | rdfs:range | xsd:integer"
+        "sibilo:ordinal | rdfs:range | xsd:int"
       ],
       "usage": [
-        "sibilo:ordinal | count | xsd:integer | 22108628",
+        "sibilo:ordinal | count | xsd:integer | 22084214",
         "sibilo:ordinal | domain | doco:Label | 238830",
         "sibilo:ordinal | domain | doco:ListOfAuthors | 260582",
         "sibilo:ordinal | domain | doco:SectionLabel | 1040887",
-        "sibilo:ordinal | domain | doco:Sentence | 13782761",
-        "sibilo:ordinal | domain | sibilo:TableCellValues | 65113",
-        "sibilo:ordinal | domain | sibilo:TableColumnName | 193266",
+        "sibilo:ordinal | domain | doco:Sentence | 13759264",
+        "sibilo:ordinal | domain | sibilo:TableCellValues | 64650",
+        "sibilo:ordinal | domain | sibilo:TableColumnName | 192812",
         "sibilo:ordinal | domain | sibilo:WordSequence | 6527189",
-        "sibilo:ordinal | range | xsd:integer | 22108628"
+        "sibilo:ordinal | range | xsd:integer | 22084214"
       ]
     },
     "sibilo:seeAlsoAnnotated": {
       "tag": "prop",
-      "count": 300767,
+      "count": 300684,
       "definition": [
         "sibilo:seeAlsoAnnotated | rdf:type | rdf:Property",
         "sibilo:seeAlsoAnnotated | rdf:type | owl:AnnotationProperty",
@@ -2916,7 +2916,7 @@
         "sibilo:seeAlsoAnnotated | rdfs:subPropertyOf | rdfs:seeAlso"
       ],
       "usage": [
-        "sibilo:seeAlsoAnnotated | count | xsd:integer | 300767",
+        "sibilo:seeAlsoAnnotated | count | xsd:integer | 300684",
         "sibilo:seeAlsoAnnotated | domain | fabio:Abstract | 580",
         "sibilo:seeAlsoAnnotated | domain | fabio:Addendum | 6",
         "sibilo:seeAlsoAnnotated | domain | fabio:Article | 56",
@@ -2924,14 +2924,14 @@
         "sibilo:seeAlsoAnnotated | domain | fabio:Comment | 163",
         "sibilo:seeAlsoAnnotated | domain | fabio:Editorial | 24",
         "sibilo:seeAlsoAnnotated | domain | fabio:Expression | 268",
-        "sibilo:seeAlsoAnnotated | domain | fabio:JournalArticle | 256514",
+        "sibilo:seeAlsoAnnotated | domain | fabio:JournalArticle | 256433",
         "sibilo:seeAlsoAnnotated | domain | fabio:LectureNotes | 4",
         "sibilo:seeAlsoAnnotated | domain | fabio:Letter | 1238",
         "sibilo:seeAlsoAnnotated | domain | fabio:NewsItem | 19",
         "sibilo:seeAlsoAnnotated | domain | fabio:RapidCommunication | 29",
         "sibilo:seeAlsoAnnotated | domain | fabio:ReportDocument | 40973",
-        "sibilo:seeAlsoAnnotated | domain | fabio:ReviewArticle | 274",
-        "sibilo:seeAlsoAnnotated | range | xsd:anyURI | 300767"
+        "sibilo:seeAlsoAnnotated | domain | fabio:ReviewArticle | 272",
+        "sibilo:seeAlsoAnnotated | range | xsd:anyURI | 300684"
       ]
     },
     "schema:affiliation": {
@@ -2990,30 +2990,30 @@
   },
   "pfx2url": {
     "sibilo": "https://purl.expasy.org/sibils/rdf/ontology/",
-    "sibilc": "https://purl.expasy.org/sibils/rdf/concept/",
-    "sibils": "https://purl.expasy.org/sibils/rdf/data/",
-    "sibilt": "https://purl.expasy.org/sibils/rdf/scheme/",
-    "deo": "http://purl.org/spar/deo/",
-    "doco": "http://purl.org/spar/doco/",
-    "po": "http://www.essepuntato.it/2008/12/pattern#",
-    "cnt": "http://www.w3.org/2011/content#",
-    "xsd": "http://www.w3.org/2001/XMLSchema#",
-    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
-    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
-    "skos": "http://www.w3.org/2004/02/skos/core#",
-    "owl": "http://www.w3.org/2002/07/owl#",
-    "dcterms": "http://purl.org/dc/terms/",
     "fabio": "http://purl.org/spar/fabio/",
-    "frbr": "http://purl.org/vocab/frbr/core#",
-    "IAO": "http://purl.obolibrary.org/obo/IAO_",
-    "up": "http://purl.uniprot.org/core/",
-    "bibo": "http://purl.org/ontology/bibo/",
-    "widoco": "https://w3id.org/widoco/vocab#",
-    "vann": "http://purl.org/vocab/vann/",
-    "oa": "http://www.w3.org/ns/oa#",
-    "sh": "http://www.w3.org/ns/shacl#",
-    "schema": "https://schema.org/",
+    "sibils": "https://purl.expasy.org/sibils/rdf/data/",
+    "help": "http://localhost:8891/",
+    "doco": "http://purl.org/spar/doco/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "prism": "http://prismstandard.org/namespaces/basic/2.0/",
-    "help": "https://sparql.sibils.org/"
+    "sibilc": "https://purl.expasy.org/sibils/rdf/concept/",
+    "IAO": "http://purl.obolibrary.org/obo/IAO_",
+    "cnt": "http://www.w3.org/2011/content#",
+    "oa": "http://www.w3.org/ns/oa#",
+    "schema": "https://schema.org/",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "bibo": "http://purl.org/ontology/bibo/",
+    "frbr": "http://purl.org/vocab/frbr/core#",
+    "vann": "http://purl.org/vocab/vann/",
+    "deo": "http://purl.org/spar/deo/",
+    "up": "http://purl.uniprot.org/core/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "widoco": "https://w3id.org/widoco/vocab#",
+    "po": "http://www.essepuntato.it/2008/12/pattern#",
+    "sh": "http://www.w3.org/ns/shacl#",
+    "sibilt": "https://purl.expasy.org/sibils/rdf/scheme/"
   }
 }
