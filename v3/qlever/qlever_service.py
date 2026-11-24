@@ -178,9 +178,21 @@ def read_qleverfile_value(path, key):
 
 
 def qlever(index_dir, *args):
+    # the CLI echoes the access token (server log lines, curl commands): it's masked here,
+    # so that it doesn't end up in the build logs
     cmd = ["qlever", *args]
     log("running:", " ".join(cmd), "in", index_dir)
-    return subprocess.call(cmd, cwd=index_dir)
+    token = read_qleverfile_value(f"{index_dir}/Qleverfile", "ACCESS_TOKEN")
+    proc = subprocess.Popen(cmd, cwd=index_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, errors="replace")
+    for line in proc.stdout:
+        sys.stdout.write(line.replace(token, "***") if token else line)
+        sys.stdout.flush()
+    rc = proc.wait()
+    # QLever writes the token into its server log too: keep the logs private
+    for logfile in glob.glob(f"{index_dir}/{NAME}.server-log.txt"):
+        os.chmod(logfile, 0o600)
+    return rc
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - -

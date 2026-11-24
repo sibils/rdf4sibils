@@ -170,7 +170,10 @@ class OntologyBuilder:
             for r in range_dic:
                 if r.startswith("xsd:") or r == ns.rdfs.Literal: prop_types.add("owl:DatatypeProperty") 
                 else: prop_types.add("owl:ObjectProperty") 
-            if len(prop_types) != 1: 
+            if len(prop_types) == 0:
+                # declared in the ontology but never used in the data, e.g. sibilo:more_specific_than_transitive
+                log_it("INFO", term.iri, "not found in data, its type can't be checked")
+            elif len(prop_types) != 1:
                 log_it("ERROR", term.iri, "has not one and only one type", prop_types)
             else:
                 declared_types = term.props.get(ns.rdf.type) # also includes rdf:Property
