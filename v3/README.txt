@@ -74,8 +74,8 @@ Script usage: ./rdfize/do-rdfize.sh prod|test|local [options]
     nodocs       skip widoco and static pages
 
 Widoco (../../sibils-widoco/doit-sibils.sh) reads ontology.ttl, citing-sources.ttl and
-data_terminologies.ttl through symlinks in its own directory, which point to
-v2/out/ttl: point them to v3/out/ttl before a v3 build generates the documentation.
+data_terminologies.ttl through symlinks in its own directory. Since 2026-11-24 they
+point to v3/out/ttl (full build), so a v2 build would now document v3's ontology.
 
 ./rdfize/do-rdfize.sh prod
 
