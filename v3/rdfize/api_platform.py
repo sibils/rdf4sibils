@@ -30,7 +30,7 @@ class ApiPlatform:
             "local": {
                 "base_IRI": "https://purl.expasy.org/sibils/rdf",                               # base URL for IRIs generated in sibils/c/t/o
                 "help_IRI": "http://localhost:8891",                
-                "public_sparql_IRI": "http://localhost/sibils-sparql/service",                  # we implement CORS in apache proxy
+                "public_sparql_IRI": "http://localhost/sparql",                                 # nginx, see ../nginx/nginx-rdf4sibils-qlever.conf
                 "private_sparql_IRI" : "http://localhost:8891/sparql",
                 "builder_sparql_IRI" : "http://localhost:8891/sparql"     
             },
@@ -101,7 +101,9 @@ class ApiPlatform:
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         # it is the public URL of the sparql service !!!
         # used on building sparql-editor related pages
-        return self.platform_dict[self.platform_key]["public_sparql_IRI"]
+        # SIBILS_PUBLIC_SPARQL_URL overrides it, e.g. to reach QLever directly when
+        # there is no nginx in front of it (local development)
+        return os.getenv("SIBILS_PUBLIC_SPARQL_URL", self.platform_dict[self.platform_key]["public_sparql_IRI"])
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
