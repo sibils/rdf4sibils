@@ -14,6 +14,8 @@
 #     novoid       reuse the existing void-sibils.ttl instead of generating it
 #     nopublish    build final.new but leave the public server as it is
 #     keepstage1   keep the stage1 index (deleted by default to save disk space)
+#     nodocs       skip widoco and static pages (widoco reads its ttl files through
+#                  symlinks in ../../../sibils-widoco, check they point to this build)
 #
 # environment: SIBILS_PYTHON (default python), and the SIBILS_QLEVER_* variables of
 # ../qlever/qlever_service.py, usually set in ../config/<hostname>.config
@@ -122,8 +124,8 @@ else
   $qlever publish $qopt
 fi
 
-if (( sample < 100 )); then
-  echo "$(date) - Sample build: skipping widoco and static pages"
+if (( sample < 100 )) || has_option nodocs; then
+  echo "$(date) - Skipping widoco and static pages"
 else
   echo "$(date) - Generating widoco documentation for ontology"
   $widoco_dir/doit-sibils.sh $platform
