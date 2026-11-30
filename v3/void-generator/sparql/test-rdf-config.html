@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<head>
+<style>
+html,
+body {
+  font: 10pt arial;
+}
+</style>
+<script type="text/javascript">
+function addNode(rdf_type, count, nodesMap, nodeDatatypesMap){
+    const nodeId = rdf_type.value;
+    if (nodesMap.has(nodeId)){
+        var prior = nodesMap.get(nodeId);
+	    prior.count = prior.count + count;
+    } else {
+    	nodesMap.set(nodeId, {
+            rdf_type: rdf_type,
+    		literals: nodeDatatypesMap.get(nodeId), 
+		    count: count})
+    }
+}
+
+function retrieveEndpoint(endpoint){
+    const graphQuery = "PREFIX+sd%3a%3chttp%3a%2f%2fwww.w3.org%2fns%2fsparql-service-description%23%3e+%0d%0aSELECT+DISTINCT+%3fgraphIri+%0d%0aWHERE+%7b%3fgraphIri+sd%3agraph+%3fgraph+.+%3fs+sd%3agraph+%3fgraph+.%7d"
+    const graphRequest = new Request(`${endpoint}?query=${graphQuery}&ac=1`, { cache: "force-cache" });
+    graphRequest.headers.append("Accept","application/sparql-results+json")
+    fetch(graphRequest)
+        .then((response)=>response.json())
+        .then((results) => {
+            const container = document.getElementById('endpointyaml')
+            container.append('endpoint:\n');
+            container.append(` - ${endpoint}:\n`);
+            container.append(' - graph:\n');
+            for(r in results.results.bindings) {
+                var row=results.results.bindings[r];
+                container.append(`   - ${row.graphIri.value}\n`)
+            }
+        });
+
+}
+
+function nicePrefixedIri(iri, prefixes) {
+    for (let [namespace, prefix] of prefixes) {
+        if (iri.startsWith(namespace) && iri !== namespace) {
+            return prefix + ":" + iri.substring(namespace.length);
+        }
+    }
+    return iri;
+}
+
+function retrieveData(endpoint, prefixes) {
+    const query = "PREFIX sh:<http://www.w3.org/ns/shacl%23> PREFIX sd:<http://www.w3.org/ns/sparql-service-description%23> PREFIX void:<http://rdfs.org/ns/void%23> PREFIX void_ext:<http://ldf.fi/void-ext%23> " +encodeURIComponent(`SELECT
+DISTINCT
+?classFrom
+?datatypeTo
+?classTo
+?propIri
+(SUM(?triples) AS ?sumTriples)
+WHERE {
+  ?graphIri sd:graph ?graph .
+  ?s sd:graph ?graph .
+  ?graph void:classPartition ?cp1 .
+  ?cp1 void:class ?classFrom .
+  ?cp1 void:propertyPartition ?pp1 .
+  ?pp1 void:property ?propIri .
+  ?pp1 void:triples ?triples .
+  {
+    ?pp1 void_ext:datatypePartition ?cp2 .
+    ?cp2 void_ext:datatype ?datatypeTo .
+  } UNION {
+    ?pp1 void:classPartition ?cp2 .
+    ?cp2 void:class ?classTo .
+    ?graph void:classPartition ?cp3 .
+    ?cp3 void:class ?classTo .  
+  }
+} GROUP BY ?classFrom ?classTo ?datatypeTo ?propIri ORDER BY ?classFrom ?classTo ?datatypeTo ?propIri`);
+
+    const request = new Request(`${endpoint}?query=${query}&ac=1`);
+    request.headers.append("Accept","application/sparql-results+json")
+    fetch(request)
+        .then((response)=>response.json())
+        .then((results) => attachRetrievedData(results, prefixes, endpoint));
+}
+
+function processDatatypes(results, nodeDatatypesMap) {
+    for(r in results.results.bindings){
+	    var row=results.results.bindings[r];
+	
+    	if (row.datatypeTo) {
+        	var row=results.results.bindings[r];
+            var fromId=`${row.classFrom.value}`;
+		    var next = {id:row.datatypeTo.value, predIri: row.propIri.value, count:parseInt(row.sumTriples.value), };
+	        if(nodeDatatypesMap.has(fromId)) {
+			    nodeDatatypesMap.get(fromId).push(next);
+            } else {
+			    nodeDatatypesMap.set(fromId, [next]);
+	    	}
+    	}
+    }
+}
+
+function processRdfTypes(results, nodesMap, edgesMap, nodeDatatypesMap) {
+    const rdfNs = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
+    const ignores = new Set([ `<${rdfNs}Statement>` , `<${rdfNs}object>` , `<${rdfNs}subject>`, `<${rdfNs}predicate>`]);
+
+    for(r in results.results.bindings){
+        var row=results.results.bindings[r];
+
+        if (! (ignores.has(row.classFrom.value) || row.datatypeTo)) {
+   	        var fromId=`${row.classFrom.value}`;
+            var toId=`${row.classTo.value}`;
+            var propId=`${row.propIri.value}`;
+	        var count =  parseInt(row.sumTriples.value);
+	        addNode(row.classFrom, count, nodesMap, nodeDatatypesMap);
+	        addNode(row.classTo, count, nodesMap, nodeDatatypesMap);
+	        if (nodesMap.has(propId)){
+    		    var prior = nodesMap.get(propId);
+	    	    prior.count = prior.count + (row.sumTriples.value * 1);
+	        } else {
+            	nodesMap.set(propId, {id: propId, label: propId, group: 'predicate', count: count })
+	        }
+            var fromProp=fromId+propId;
+            var toProp=propId+toId;
+            if (edgesMap.has(fromProp)) {
+                var temp=edgesMap.get(fromProp);
+                temp.count += count;
+                temp.title='riples:'+temp.count.toLocaleString();
+            } else {
+                edgesMap.set(fromProp, {from:fromId, to:propId, arrows:"to", count: count, title:'triples:'+count.toLocaleString()})
+            }
+            if (edgesMap.has(toProp)){
+                var temp=edgesMap.get(toProp);
+                temp.count += count;
+                temp.title='triples:'+temp.count.toLocaleString();
+            } else {
+                edgesMap.set(toProp, {from:propId, to:toId, arrows:"to", count: count, title:'triples:'+count.toLocaleString(), color:{inherit:'to'}})
+            }
+        }
+    }
+}
+
+function mergeNodesByType(nodesMap){
+    let types = new Map();
+    for (let [nodeId, node] of nodesMap.entries()) {
+        if (typeof node.rdf_type === "undefined"){ 
+            //console.log("No class relation: ", node)
+        } else if (types.has(node.rdf_type)){
+            let prior = types.get(node.rdf_type).literals;
+            if (prior === null || typeof prior === "undefined" ) {
+                types.get(node.rdf_type).literals = node.literals;
+            } else if (node.literals !== null && typeof node.literals !== "undefined") {
+                for (lit of node.literals.values()) {
+                    let found=false;
+                    for (pr of prior.values()) {
+                        if (pr.value === lit.value){
+                            found=true;
+                            pr.count = pr.count + lit.count;
+                        }
+                    }
+                    if (!found) {
+                        prior.push(lit);
+                    }
+                }
+            }
+        } else {
+            types.set(node.rdf_type, node)
+        }
+    }
+    return types;
+}
+
+async function attachRetrievedData(results, prefixes, endpoint) {
+    const container = document.getElementById('modelyaml');
+    container.innerHTML =''; 
+    let nodesMap = new Map();
+    let edgesMap = new Map();
+    let nodeDatatypesMap = new Map();
+    
+    processDatatypes(results, nodeDatatypesMap);
+    processRdfTypes(results, nodesMap, edgesMap, nodeDatatypesMap);  
+
+    let types = mergeNodesByType(nodesMap)
+    let seenNodeLabels = new Map()
+    var modelYaml = "";
+    let nodesPromises = [];
+
+    for (let [key, node] of types) {
+        let nodePrefixedIri = nicePrefixedIri(node.rdf_type.value, prefixes);
+        let nodeLabel = nodePrefixedIri.split(':')[1].replaceAll(/[_-]/g, '')
+
+        if (seenNodeLabels.has(nodeLabel)) {
+            nodeLabel = nodeLabel + seenNodes.size;
+        }
+        seenNodeLabels.set(node.rdf_type.value, nodeLabel)
+    }
+
+    for (let[key, node] of types) {
+         let datatypeYamlPromises = [];
+         if (typeof node.literals !== "undefined") {
+            let datatypeMap = node.literals;
+            for (let [datatypeId, datatype] of datatypeMap.entries()) {
+                datatypeYamlPromises.push(datatypeToYaml(datatype, node, endpoint, prefixes))
+            }
+        }
+        let nodePrefixedIri = nicePrefixedIri(node.rdf_type.value, prefixes);
+        let nodeLabel = seenNodeLabels.get(node.rdf_type.value);
+        
+        let typeLabelPromise = Promise.resolve(`:\n  - a:\n    - ${nodePrefixedIri}\n`);
+
+        let typeExamplePromise = attachExampleOfType(node.rdf_type, endpoint, prefixes);
+        let typeText = Promise.resolve("- "+nodeLabel + " ");
+        let typeArcs = Promise.resolve(findTypeToTypeArcs(node, edgesMap, seenNodeLabels, prefixes))
+        let dtp = Promise.allSettled(datatypeYamlPromises).then((values) => allDatatypesToYaml(values));
+        let p = Promise.allSettled([typeText, typeExamplePromise, typeLabelPromise, typeArcs, dtp]).then((values) => {
+            container.append(values.map((v) => v.value)
+                .join(''));
+            container.append("\n");
+        });
+        await p;
+    }
+    console.log("Done")
+}
+
+
+async function findTypeToTypeArcs(node, edgesMap, seenNodeLabels, prefixes){
+    letToYaml = '';
+    for (let [key, value] of edgesMap) {
+        if (value.from === node.rdf_type.value) {
+            let predicate = value.to
+            for (let [key2, value2] of edgesMap) {
+                if (value2.from === predicate) {
+                    letToYaml += "  - "+nicePrefixedIri(predicate, prefixes)+": " + seenNodeLabels.get(value2.to) + '\n'
+                }
+            }
+        }
+    }
+    return letToYaml
+}
+
+function allDatatypesToYaml(values){
+    return values.map((v) => v.value).join("\n") + '\n';
+}
+
+function datatypeToYaml(datatype, node, endpoint, prefixes){
+    const colonOrDash = /[:-]/g
+    return attachExampleOfTypePredicate(node.rdf_type, datatype, endpoint, prefixes).then((val) => {
+        let prefixedDatatypeIri = nicePrefixedIri(datatype.predIri, prefixes);
+        let datatypePredicateLabel = prefixedDatatypeIri.toLowerCase().replace(colonOrDash, '_');
+        //console.log("Turning into text", node);
+        let nodeLabel = nicePrefixedIri(node.rdf_type.value, prefixes);
+        //console.log("Turning into text", nodeLabel, datatype, prefixedDatatypeIri, datatypePredicateLabel, val);
+        nodeLabel = nodeLabel.split(':')[1].toLowerCase().replace(colonOrDash, '_');
+        //console.log("Turned into text", val, datatype);
+        let d = `  - ${nicePrefixedIri(datatype.predIri, prefixes)}`
+        //console.log("allDatatypesToYaml",datatype)
+        if (node.count !== datatype.count){
+            d+= '*'
+        } else {
+            console.log("allDatatypesToYaml", node, datatype)
+        }
+        d += `:\n    - ${nodeLabel}_${datatypePredicateLabel}_`
+        if (datatype.id === 'http://www.w3.org/2001/XMLSchema#string'){
+            d += "string"
+        } else if (datatype.id === 'http://www.w3.org/2001/XMLSchema#int' || datatype.id === 'http://www.w3.org/2001/XMLSchema#nonNegativeInteger' ) {
+            d += "integer_value";
+        } else if (datatype.id === 'http://www.w3.org/2001/XMLSchema#float') {
+            d += "float";
+        } else if (datatype.id === 'http://www.w3.org/2001/XMLSchema#boolean') {
+            d += "boolean";
+        } else if (datatype.id === 'http://www.w3.org/2001/XMLSchema#date') {
+            d += "date";
+        } else {
+            console.log("allDatatypesToYaml", datatype)
+        }
+        return d +": " + val
+    }, (error) => {console.log("ERROR", error)});
+}
+
+async function attachExampleOfType(iriOfType, endpoint, prefixes){
+    const exampleQuery= encodeURIComponent(`SELECT * { ?ex a <${iriOfType.value}> . FILTER(! isBlank(?ex))} LIMIT 2`);
+    //console.log("attachExampleOfType", exampleQuery);
+    const request3 = new Request(`${endpoint}?query=${exampleQuery}&ac=1`, { cache: "force-cache" });
+    request3.headers.append("Accept","application/sparql-results+json");
+    return fetch(request3)
+        .then((response) => response.json())
+        .then((json) => json.results.bindings)
+        .then((bindings) => {
+            //console.log("returning bindings:", bindings);
+            let v = bindings.map((row) => {
+                //console.log("returning row:", row.ex.value);
+                let prefixedIri = nicePrefixedIri(row.ex.value, prefixes);
+                //console.log("returning row:", row, prefixedIri);
+                if (prefixedIri === row.ex.value){
+                    return `<${row.ex.value}>`;
+                } else {
+                    return prefixedIri;
+                }
+            }).join(' ');
+            //console.log("returning v:", v);
+            return v;
+        }, (error) => {console.log("ERROR", error)});
+}
+
+async function attachExampleOfTypePredicate(iriOfType, predicate, endpoint, prefixes){
+    const exampleQuery= encodeURIComponent(`SELECT * { ?ex a <${iriOfType.value}> ; <${predicate.predIri}> ?val .} LIMIT 1`);
+    const request3 = new Request(`${endpoint}?query=${exampleQuery}&ac=1`, { cache: "force-cache" });
+    request3.headers.append("Accept","application/sparql-results+json");
+    return fetch(request3)
+        .then((response) => response.json())
+        .then((results) => {
+            let v = results.results.bindings
+                .map((row) => row.val)
+                .map((v) => {
+                    //console.log("fetched example for predicate of type", predicate, v);
+                    let val = v.value
+                    if (val.length < 60) { 
+                        return `"${v.value}"` ;
+                    } else { 
+                        return '"'+val.substring(0, 59) + "…\"";
+                    }})
+                .join(' ');
+            //console.log("At", v);
+            return v;
+        });
+}
+
+async function retrievePrefixes(endpoint) {
+    const prefixQuery= "PREFIX%20sh:%3Chttp://www.w3.org/ns/shacl%23%3E%20SELECT%20?prefix%20?namespace%20WHERE%20{%20[]%20sh:namespace%20?namespace%20;%20sh:prefix%20?prefix}%20ORDER%20BY%20?prefix";
+    const request2 = new Request(`${endpoint}?query=${prefixQuery}&ac=1`);
+    request2.headers.append("Accept","application/sparql-results+json")
+    return fetch(request2)
+        .then((response)=>response.json())
+        .then((results) => {
+            const container = document.getElementById('prefixesyaml');
+            container.innerHTML=''
+            const prefixes=new Map();
+            for(let row of results.results.bindings){
+                container.append(row.prefix.value);
+                container.append(': <');
+                container.append(row.namespace.value);
+                container.append(">\n")
+                prefixes.set(row.namespace.value, row.prefix.value);
+            }    
+            container.append("\n")
+            prefixes.set("http://www.geneontology.org/formats/oboInOwl#", "oboInOwl");
+            return prefixes
+        });
+}
+
+async function makeRdfConfig(endpoint) {
+    retrieveEndpoint(endpoint);
+    const prefixes = await retrievePrefixes(endpoint);
+    retrieveData(endpoint, prefixes);
+}
+
+</script>
+</head>
+<body>
+    <form>
+    <input id="sparqlendpoint" type="text" value="https://sparql.uniprot.org/sparql/"/>
+    <button type="button" onclick="makeRdfConfig(document.getElementById('sparqlendpoint').value);" >visualize</button>
+</form>
+    <h1>endpoint.yaml</h1>
+    <pre id="endpointyaml"></pre>
+    <h1>prefixes.yaml</h1>
+    <pre id="prefixesyaml"></pre>
+    <h1>model.yaml</h1>
+    <pre id="modelyaml"></pre>
+
+</body>

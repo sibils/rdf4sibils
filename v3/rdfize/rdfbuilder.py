@@ -30,7 +30,7 @@ class RdfBuilder:
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         self.ns = ns
         self.sample_pct = sample_pct
-        self.voidgendir = "../../../sibils-void-generator"
+        self.void_script = "../void-related/doit-sibils.sh"
         self.outdir = out_root(sample_pct)
         self.ttldir = self.outdir + "/ttl"
         self.fetchdir = "../out/fetch"
@@ -337,21 +337,19 @@ class RdfBuilder:
     def write_ttl_file_for_void(self):
     # - - - - - - - - - - - - - - - - - - - - 
         log_it("INFO", "BUILD_RDF", "void", "starting...")
-        void_script = "/".join([self.voidgendir, "doit-sibils.sh"])
         run_env = dict(os.environ)
-        if self.ns.platform.get_sparql_engine() == "qlever":
-            # the generator queries the build server, see ../qlever/qlever_service.py
-            run_env["QLEVER_URL"] = self.ns.platform.get_builder_sparql_service_IRI()
-        result = subprocess.run(['bash', void_script], capture_output=True, text=True, env=run_env)
+        # the generator queries the build server, see ../qlever/qlever_service.py
+        run_env["QLEVER_URL"] = self.ns.platform.get_builder_sparql_service_IRI()
+        # its raw output goes to a work dir, the file in ttldir names the public endpoint
+        generated_void_ttl = self.outdir + "/void/void-sibils.ttl"
+        result = subprocess.run(['bash', self.void_script, generated_void_ttl], capture_output=True, text=True, env=run_env)
         if result.returncode != 0:
             print(result.stdout)
             print(result.stderr)
             log_it("ERROR", "BUILD_RDF", "void", "failed")
             sys.exit(1)
-        generated_void_ttl = "/".join([self.voidgendir, "void-sibils.ttl"])
         with open(generated_void_ttl, encoding="utf-8") as f: void_ttl = f.read()
-        if self.ns.platform.get_sparql_engine() == "qlever":
-            void_ttl = self.use_public_endpoint_in_void(void_ttl)
+        void_ttl = self.use_public_endpoint_in_void(void_ttl)
         with open("/".join([self.ttldir, "void-sibils.ttl"]), "w", encoding="utf-8") as f: f.write(void_ttl)
         log_it("INFO", "BUILD_RDF", "void", "succeeded")
 
