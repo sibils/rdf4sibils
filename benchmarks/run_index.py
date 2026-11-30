@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--extra", default="")
     ap.add_argument("--settings", default="{}")
     ap.add_argument("--parallel", default="false")
+    ap.add_argument("--raw", action="store_true", help="publication files (data_*.ttl) are uncompressed: stream them with cat")
     a = ap.parse_args()
 
     run = f"{BENCH}/runs/{a.name}"
@@ -55,26 +56,29 @@ def main():
     os.makedirs(f"{run}/groups")
     for f in glob.glob(f"{DATA}/*"):
         os.link(f, f"{run}/input/{os.path.basename(f)}")
-    plain = sorted(glob.glob(f"{run}/input/*.ttl"))
-    gz = sorted(glob.glob(f"{run}/input/*.ttl.gz"))
-    # stream command -> parallel parser or not; the plain files and MEDLINE hold multi-line literals
+    if a.raw:
+        gz = sorted(glob.glob(f"{run}/input/data_*.ttl"))
+        plain = sorted(f for f in glob.glob(f"{run}/input/*.ttl") if f not in gz)
+    else:
+        plain = sorted(glob.glob(f"{run}/input/*.ttl"))
+        gz = sorted(glob.glob(f"{run}/input/*.ttl.gz"))
+    zcat = "cat" if a.raw else "zcat"
+    # stream command -> parallel parser or not; the plain files stay sequential (each has its own prefixes)
     streams = {f"cat {' '.join('input/' + os.path.basename(f) for f in plain)}": "false"}
     prefix = ""
     if a.parallel == "true":
-        # the parallel parser wants a single prefix block, at the start of its stream
-        with gzip.open(gz[0], "rt") as f:
+        # the parallel parser wants a single prefix block, at the start of its stream; all publication
+        # files declare the same prefixes. Since v3 (commit a0235cc) literals are single-line, so MEDLINE
+        # no longer needs a sequential stream of its own (it did for run L2-par4, on v2 data).
+        with (open(gz[0]) if a.raw else gzip.open(gz[0], "rt")) as f:
             open(f"{run}/prefixes.ttl", "w").write("".join(sorted({l for l in f if l.startswith("@prefix")})))
         prefix = "cat prefixes.ttl; "
-        medline = [f for f in gz if "data_medline" in f]
-        gz = [f for f in gz if f not in medline]
-        open(f"{run}/groups/medline.txt", "w").write("\n".join("input/" + os.path.basename(f) for f in medline) + "\n")
-        streams["xargs zcat < groups/medline.txt"] = "false"
     for i, g in enumerate(groups(gz, a.streams)):
         open(f"{run}/groups/g{i}.txt", "w").write("\n".join("input/" + f for f in g) + "\n")
         if prefix:
-            streams[f"{{ {prefix}xargs zcat < groups/g{i}.txt | grep -v '^@prefix'; }}"] = "true"
+            streams[f"{{ {prefix}xargs {zcat} < groups/g{i}.txt | grep -v '^@prefix'; }}"] = "true"
         else:
-            streams[f"xargs zcat < groups/g{i}.txt"] = "false"
+            streams[f"xargs {zcat} < groups/g{i}.txt"] = "false"
     flags = " ".join(f"-f <({c}) -g {GRAPH} -F ttl -p {p}" for c, p in streams.items())
     open(f"{run}/sibils.settings.json", "w").write(a.settings)
     cmd = (f"ulimit -Sn 50000 && qlever-index -i sibils -s sibils.settings.json --vocabulary-type on-disk-compressed {flags} "
@@ -98,7 +102,7 @@ def main():
         if col is not None:
             rss = max(float(r.split("\t")[col]) for r in rows[1:] if r.split("\t")[col])
     size = sum(os.path.getsize(f) for f in glob.glob(f"{run}/sibils.*") if not f.endswith((".txt", ".tsv", ".jsonl")))
-    rec = {"name": a.name, "streams": a.streams, "stxxl": a.stxxl, "extra": a.extra, "settings": a.settings, "parallel": a.parallel,
+    rec = {"name": a.name, "streams": a.streams, "stxxl": a.stxxl, "extra": a.extra, "settings": a.settings, "parallel": a.parallel, "raw": a.raw,
            "ok": ok, "rc": rc, "seconds": seconds, "suspended_s": round(suspended() - s0), "size_gb": round(size / 1e9, 2),
            "last_triples": m[-1] if m else None, "peak_rss_raw": rss, "rss_col_header": h[col] if rss else None, "phases": phases(f"{run}/sibils.index-log.txt")}
     with open(RESULTS, "a") as f:
