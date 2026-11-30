@@ -182,7 +182,7 @@ class PubliRdfizer:
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     def find_affiliation_name(self, aff_id):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-        affs = self.publi.get("affiliations")
+        affs = self.publi["document"].get("affiliations")
         if affs is not None:
             for aff in affs:
                 name = aff.get("name")

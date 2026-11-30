@@ -91,38 +91,47 @@ class PmcRdfizer(PubliRdfizer):
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    def get_authors_with_names(self):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        # (author dict, name) for each author having a name, in the publication order
+        result = []
+        for author in self.publi["document"].get("authors") or []:
+            if not author: continue
+            name = author.get("name") or " ".join(n for n in [author.get("first_name"), author.get("last_name")] if n)
+            if name: result.append((author, name))
+        return result
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     def get_triples_for_authors(self):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
         ns = self.ns
         triples = TripleList()
 
-        author_list = self.publi.get("authors")
-        if author_list is not None:
-
-            for author in author_list:
-                blank_node = getBlankNode()
-                triples.append(blank_node, ns.rdf.type, ns.schema.Person)
-                name = author.get("name")
-                if name: triples.append(blank_node, ns.schema.name, ns.xsd.string(name))
-                aff_id_list = author.get("affiliations")
-                if aff_id_list is not None:
-                    for aff_id in aff_id_list:
-                        aff_name = self.find_affiliation_name(aff_id)
-                        if aff_name is None:
-                            found = False
-                            # if we found nothing let's try to split the author affiliations on <space>
-                            # because some enter the list erroneously like: affiliations: ["id1 id2"] instead of affiliations: ["id1","id2"]
-                            if len(aff_id_list)==1:                   
-                                for split_aff_id in aff_id_list[0].split(" "):
-                                    aff_name = self.find_affiliation_name(split_aff_id)
-                                    if aff_name is not None:
-                                        found = True
-                                        triples.append(blank_node, ns.schema.affiliation, ns.xsd.string(aff_name))
-                            if not found:
-                                log_it("WARNING", "found no name for affiliation id", aff_id, "in", self.get_publi_id())
-                        else:
-                            triples.append(blank_node, ns.schema.affiliation, ns.xsd.string(aff_name))
-                triples.append(self.get_publi_URIRef(), ns.dcterms.creator, blank_node)
+        # authors and affiliations are in "document", like in the medline json
+        for author, name in self.get_authors_with_names():
+            blank_node = getBlankNode()
+            triples.append(blank_node, ns.rdf.type, ns.schema.Person)
+            triples.append(blank_node, ns.schema.name, ns.xsd.string(name))
+            aff_id_list = author.get("affiliations")
+            if aff_id_list is not None:
+                for aff_id in aff_id_list:
+                    aff_name = self.find_affiliation_name(aff_id)
+                    if aff_name is None:
+                        found = False
+                        # if we found nothing let's try to split the author affiliations on <space>
+                        # because some enter the list erroneously like: affiliations: ["id1 id2"] instead of affiliations: ["id1","id2"]
+                        if len(aff_id_list)==1:                   
+                            for split_aff_id in aff_id_list[0].split(" "):
+                                aff_name = self.find_affiliation_name(split_aff_id)
+                                if aff_name is not None:
+                                    found = True
+                                    triples.append(blank_node, ns.schema.affiliation, ns.xsd.string(aff_name))
+                        if not found:
+                            log_it("WARNING", "found no name for affiliation id", aff_id, "in", self.get_publi_id())
+                    else:
+                        triples.append(blank_node, ns.schema.affiliation, ns.xsd.string(aff_name))
+            triples.append(self.get_publi_URIRef(), ns.dcterms.creator, blank_node)
 
 
         return triples
@@ -274,6 +283,17 @@ class PmcRdfizer(PubliRdfizer):
         front_uri = self.get_front_matter_URIRef(publi_uri)
         triples.append(publi_uri, ns.po.contains, front_uri)
         triples.append(front_uri, ns.rdf.type, ns.doco.FrontMatter)
+
+        # front matter - authors, as in medline (also exist as schema:Person in metadata)
+        # the part id can't be "2" as in medline: pmc section ids are "1", "2", ...
+        # ordinal 0: the pmc sentence numbers leave no free value between the title and the abstract
+        authors_str = ", ".join(name for _, name in self.get_authors_with_names())
+        if authors_str:
+            authors_uri = self.get_part_URIRef(publi_uri, "authors")
+            triples.append(front_uri, ns.po.contains, authors_uri)
+            triples.append(authors_uri, ns.rdf.type, ns.doco.ListOfAuthors)
+            triples.append(authors_uri, ns.cnt.chars, ns.xsd.string(authors_str))
+            triples.append(authors_uri, ns.sibilo.ordinal, ns.xsd.integer(0))
         
         # add sections
         # parent_dic = dict() # DEBUG
