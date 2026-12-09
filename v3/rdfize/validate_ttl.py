@@ -7,14 +7,14 @@ problems of every file at once, with file and line:
     skipped with a warning when serdi isn't installed)
   - xsd:date and xsd:dateTime values that don't follow the XML Schema format
 
-usage: validate_ttl.py [--sample N] [--jobs J] [ttl_dir]
+usage: validate_ttl.py [--chunks N] [--skip-collections] [--jobs J] [ttl_dir]
 exit status 0 when every file is valid, 1 otherwise
 """
 import argparse, glob, gzip, os, re, shutil, subprocess, sys
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_paths import ttl_dir, check_sample_pct  # noqa: E402
+from build_paths import ttl_dir, check_chunks  # noqa: E402
 
 XSD = "http://www.w3.org/2001/XMLSchema#"
 # date literals are always written on a single line by the rdfizers
@@ -70,13 +70,16 @@ def check_file(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ttl_dir", nargs="?")
-    ap.add_argument("--sample", type=check_sample_pct, default=100)
+    ap.add_argument("--chunks", type=check_chunks, default=0)
+    # the collection files are validated chunk by chunk when they are written, see ../colls
+    ap.add_argument("--skip-collections", action="store_true", help="skip the data_<collection>_*.ttl.gz files")
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
     a = ap.parse_args()
     if a.ttl_dir is None:
         os.chdir(os.path.dirname(os.path.abspath(__file__)))
-        a.ttl_dir = ttl_dir(a.sample)
+        a.ttl_dir = ttl_dir(a.chunks)
     files = sorted(glob.glob(f"{a.ttl_dir}/*.ttl") + glob.glob(f"{a.ttl_dir}/*.ttl.gz"))
+    if a.skip_collections: files = [f for f in files if not os.path.basename(f).startswith("data_")]
     if not files: sys.exit(f"ERROR, no ttl files in {a.ttl_dir}")
     if not shutil.which("serdi"):
         print("WARNING, serdi not found, Turtle syntax not checked (dnf install serd)")

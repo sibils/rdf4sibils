@@ -15,35 +15,19 @@
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# Step 2 - Identify SIBiLS collection (medline, pmc) to get each pmid data
+# Steps 2 and 3 (obsolete for the build since 2026-12)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-./coll_queries/search-collections.sh
+v3 rdfizes every publication of the pmc and medline collections from FTP chunks (see
+"Collections" below), not only the cited ones fetched from the API. The scripts that
+fetched the cited publications are kept, but the build no longer reads ./out/fetch:
 
-=> produces
+./coll_queries/search-collections.sh   => ./out/colls/merged-mapping.txt
+./fetch_json/fetch-pmc.sh              => ./out/fetch/pmc
+./fetch_json/fetch-medline.sh          => ./out/fetch/medline
 
-./out/colls/merged-mapping.txt
-
-Note:
-The output fine contains 1 line for each pmid present in ./out/pmids/all-pmids.txt
-The 1st column contains a pmid
-The 2nd column contains a pmcid if a correspondance was found in medline collection
-The 3rd column contains a pmcid if a correspondance was found in pmc collection
-
-
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# Step 3 - Fetch annotated publications from sibils collections
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-./fetch_json/fetch-pmc.sh 
-./fetch_json/fetch-medline.sh 
-
-Caution: the sh scripts are to be run in this order
-
-=> produces a collection of json.gz files in ./out/fetch
-
-Each line of ./out/colls/merged-mapping.txt produces a file 
-either in ./out/fetch/pmc subtree or in ./out/fetch/medline subtree
+Step 1 is still needed: ./out/pmids/*-pmid.txt marks the publications cited by SIB
+resources (dcterms:isReferencedBy).
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -59,7 +43,8 @@ either in ./out/fetch/pmc subtree or in ./out/fetch/medline subtree
 ./rdfize/get_terminologies.sh local
 python ./rdfize/generate_grant_terminology.py
 
-# build RDF files for terminologies, concepts and publications
+# rdfize the publications of pmc then medline (../colls/colls.py, resumable, see below)
+# build RDF files for terminologies and the concepts cited by these publications
 # check them (validate_ttl.py), index them with QLever (stage1) and start a build server
 # generate the ontology, example queries, datamodel.json, describe-model.json and VoID
 # index everything (final.new) and publish it on the public QLever server
@@ -67,7 +52,8 @@ python ./rdfize/generate_grant_terminology.py
 
 Script usage: ./rdfize/do-rdfize.sh prod|test|local [options]
   options, comma-separated:
-    sample=N     rdfize only N% of the publications (1-100), see below
+    chunks=N     test build on the first N chunks of each collection, see below
+    processes=M  worker processes of the collection rdfization
     nodata       reuse the ttl files of a previous run
     novoid       reuse the existing void-sibils.ttl
     nopublish    build the final index but leave the public server as it is
@@ -81,19 +67,36 @@ point to v3/out/ttl (full build), so a v2 build would now document v3's ontology
 ./rdfize/do-rdfize.sh prod
 
 Before the first build: ./void-generator/build.sh (see VoID below).
-Inputs: ./out/fetch, ./out/terminologies and ./out/pmids (on lin-202 these are
-symlinks to ../v2/out). Python: SIBILS_PYTHON in ./config/<hostname>.config.
+Inputs: the FTP server (SIBILS_FTP_SERVER), ./out/terminologies and ./out/pmids.
+Outputs: SIBILS_OUT_DIR (default ./out). Python: SIBILS_PYTHON in ./config/<hostname>.config,
+packages in ./requirements.txt.
 
-# Sample mode, for development
+# Test builds, for development
 
-./rdfize/do-rdfize.sh local "sample=2"
+./rdfize/do-rdfize.sh local "chunks=2,processes=2"
 
-A publication file is in the sample when md5(file name) % 100 < N: the same files on
-every run and machine, and a 2% sample is part of a 5% one. Concept files only hold the
-concepts cited by sampled publications. Everything goes to ./out/sample-N (ttl, qlever
+Only the first N chunks of each collection (in name order) are rdfized, as if they were
+the whole collection. Everything goes to <out>/chunks-N (ttl, collection state, qlever
 indexes, datamodel.json, describe-model.json), so the full build is never touched;
-widoco and static pages are skipped. 1% (about 2,600 MEDLINE and 400 PMC files) takes a
-few minutes end to end. The public server then serves the sample index.
+widoco and static pages are skipped. The public server then serves the test index.
+
+# Collections
+
+./colls/colls.py <pmc|medline> start|resume|run|stop|status|reset [options]  (--help for all)
+
+Each chunk (bib, sen and ana files on FTP, ~5,000 pmc or 30,000 medline publications) is
+handled by one worker process: download, publications streamed and rdfized in memory,
+ttl.gz parts of ~SIBILS_TTL_PART_MB validated with serdi, then a done record. A stopped or
+crashed run resumes where it was: done chunks are skipped, failed and unfinished ones redone.
+  ./colls/colls.py pmc start processes=7        in the background
+  ./colls/colls.py pmc status [watch]           %, speed (publis/s, triples/s), memory, ETA
+  ./colls/colls.py pmc stop [now]               after the chunks in progress, or at once
+  ./colls/colls.py pmc resume
+  ./colls/colls.py pmc reset                    deletes the run and its ttl files
+Run pmc before medline: medline skips the publications found in pmc.
+Cited concepts are kept per chunk and merged in collections/<coll>/cited_concepts.json.gz,
+which BUILD_RDF terminology reads. Files: see ./colls/state.py. Settings: ./colls/coll_config.py
+and ./config/<hostname>.config. Baseline only: r1/updates and deletions are not handled yet.
 
 # QLever
 

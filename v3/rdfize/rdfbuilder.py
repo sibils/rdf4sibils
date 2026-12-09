@@ -1,24 +1,22 @@
 import sys
 import os
-import gzip
 import json
 import requests
 import subprocess
 from optparse import OptionParser
-from pathlib import Path
-from io import BytesIO
 from ApiCommon import log_it
 from api_platform import ApiPlatform
 from namespace_registry import NamespaceRegistry
 from source_rdfizer import SourceRdfizer
-from pmc_rdfizer import PmcRdfizer
-from medline_rdfizer import MedlineRdfizer
 from term_rdfizer import TermRdfizer
 from rdf_utils import TripleList
 from ontology_builder import OntologyBuilder
 from queries_utils import QueryFileReader, Query
 from datamodel_builder import DataModelBuilder
-from build_paths import in_sample, out_root, check_sample_pct, SIBILS_GRAPH
+from build_paths import out_root, check_chunks, SIBILS_GRAPH
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "colls"))
+from state import CollPaths, load_cited, merge_cited  # noqa: E402
+import coll_config  # noqa: E402
 
 
 #-------------------------------------------------
@@ -26,14 +24,13 @@ class RdfBuilder:
 #-------------------------------------------------
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-    def __init__(self, ns: NamespaceRegistry, sample_pct=100):
+    def __init__(self, ns: NamespaceRegistry, chunks=0):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         self.ns = ns
-        self.sample_pct = sample_pct
+        self.chunks = chunks
         self.void_script = "../void-related/doit-sibils.sh"
-        self.outdir = out_root(sample_pct)
+        self.outdir = out_root(chunks)
         self.ttldir = self.outdir + "/ttl"
-        self.fetchdir = "../out/fetch"
         self.termidir = "../out/terminologies"
         self.src_rdfizer = SourceRdfizer(self.ns)
         if not os.path.exists(self.ttldir): os.makedirs(self.ttldir)
@@ -58,79 +55,26 @@ class RdfBuilder:
 
 
     # - - - - - - - - - - - - - - - - - - - - 
-    def get_ttl_from_publi_file(self, filename):
-    # - - - - - - - - - - - - - - - - - - - - 
-        # get json data from gz file
-        stream = open(filename, 'rb')
-        gzipped_data = stream.read()
-        gz = gzip.GzipFile(fileobj=BytesIO(gzipped_data))
-        decompressed_bytes = gz.read()
-        json_str = decompressed_bytes.decode('utf-8')
-        data = json.loads(json_str)
-        stream.close()
-
-        # build ttl from data and return it
-        fileparts = filename.split("/")
-        if "pmc" in fileparts:
-            log_it("INFO, parsing pmc", filename)
-            publi_rdfizer = PmcRdfizer(self.ns, self.src_rdfizer, data)
-            return publi_rdfizer.get_ttl_for_publi()
-        elif "medline" in fileparts:
-            log_it("INFO, parsing medline", filename)
-            publi_rdfizer = MedlineRdfizer(self.ns, self.src_rdfizer, data)
-            return publi_rdfizer.get_ttl_for_publi()
-        else:
-            log_it("ERROR, skipping unknown file type", filename)
-            return ""
-
-
-    # - - - - - - - - - - - - - - - - - - - - 
-    # reads pmc and medline publis (json.gz files) that were fetched earlier in the pipeline
-    # and extracts terminology concepts cited in publi annotations
+    # terminology concepts cited in the annotations of the rdfized publications,
+    # collected chunk by chunk by ../colls (cited_concepts.json.gz of each collection)
     # - - - - - - - - - - - - - - - - - - - - 
     def get_terminologies_with_cited_concepts(self):
     # - - - - - - - - - - - - - - - - - - - - 
-        gz_files = list()
-        for datadir in ["medline", "pmc"]:
-            directory = Path("/".join([self.fetchdir, datadir]))
-            gz_files.extend([f for f in directory.rglob('*.json.gz') if in_sample(f, self.sample_pct)])
         terminologies = dict()
-        count = 0
-        log_it(f"Reading cited concepts in publication json files (sample: {self.sample_pct}%)")
-        for file in gz_files:
-            count += 1
-            if count % 1000 == 0: log_it(f"Getting cited concepts in file {count} / {len(gz_files)}...")
-            stream = open(file, 'rb')
-            gzipped_data = stream.read()
-            gz = gzip.GzipFile(fileobj=BytesIO(gzipped_data))
-            decompressed_bytes = gz.read()
-            json_str = decompressed_bytes.decode('utf-8')
-            data = json.loads(json_str)
-            stream.close()
-            #doc_id = data["_id"]
-            for ann in data["annotations"]:
-                onto_id = ann["concept_source"]
-                onto_ty = ann["type"]
-                onto_ve = ann["version"]
-                if onto_id not in terminologies: terminologies[onto_id] = { "version": onto_ve, "type": onto_ty, "usage": 0,  "cited_concepts" : dict() }
-                onto = terminologies[onto_id]
-                onto["usage"] += 1
-                concepts = onto["cited_concepts"]
-                cpt_id = ann["concept_id"]
-                if cpt_id not in concepts: concepts[cpt_id] = ""
-                if len(concepts[cpt_id]) < 36:
-                    file_id = file.name.split("/")[-1]
-                    concepts[cpt_id] += " " + file_id
-        log_it(f"Got cited concepts in file {count} / {len(gz_files)}...")
+        for coll in coll_config.PUBLI_COLLECTIONS:
+            paths = CollPaths(coll, self.chunks)
+            done = paths.done_chunks()
+            if not done:
+                log_it(f"WARNING, no rdfized chunk for {coll} in {paths.root}")
+                continue
+            cited, included = load_cited(paths)
+            missing = len(done) - len(included)
+            if missing: log_it(f"WARNING, cited concepts of {missing} done {coll} chunk(s) are missing (reset-cited-concepts?)")
+            merge_cited(terminologies, cited)
+            log_it(f"INFO, cited concepts of {coll}: {len(cited)} terminologies, {len(included)} chunks")
         for term_id in sorted(terminologies):
-            log_it("terminology: ", term_id)
-            cited_count=0
             cited_concepts = terminologies[term_id]["cited_concepts"]
-            for cpt_id in cited_concepts:
-                cited_count +=1
-                if cited_count > 5: break
-                log_it(cpt_id, "cited in:", cited_concepts[cpt_id])
-            log_it("\n")
+            log_it(f"terminology: {term_id}, {len(cited_concepts)} cited concepts, {terminologies[term_id]['usage']} annotations")
         return terminologies
 
 
@@ -240,82 +184,6 @@ class RdfBuilder:
 
 
     # - - - - - - - - - - - - - - - - - - - - 
-    def write_ttl_gz_file_for_publi_list(self, input_filenames, ttl_gz_file):
-    # - - - - - - - - - - - - - - - - - - - - 
-        log_it(f"INFO, writing ttl file for {len(input_filenames)} json.gz files: {ttl_gz_file}")
-        #f_out = open(ttl_gz_file, "w")
-        f_out = gzip.open(ttl_gz_file, 'wt')
-        f_out.write(self.get_ttl_prefixes())
-        f_out.write("\n")
-        for filename in input_filenames:
-            f_out.write("\n".join(["#", f"# triples related to {filename}", "#", "\n"]))
-            publi_ttl = self.get_ttl_from_publi_file(filename)
-            f_out.write(publi_ttl)
-        f_out.close()
-        log_it(f"INFO, wrote ttl file for {len(input_filenames)} json.gz files: {ttl_gz_file}")
-
-
-    # - - - - - - - - - - - - - - - - - - - - 
-    def get_medline_json_filenames(self):
-    # - - - - - - - - - - - - - - - - - - - - 
-        log_it(f"INFO, retrieving list of json.gz medline files to be rdfized")
-        filenames = list()
-        basedir = self.fetchdir + "/medline"
-        for root, dirs, files in os.walk(basedir):
-            for file in files: 
-                if file.endswith("json.gz") and in_sample(file, self.sample_pct):
-                    filenames.append(root + "/" + file)
-        filenames.sort()
-        log_it(f"INFO, retrieved {len(filenames)} json.gz medline file names to be rdfized (sample: {self.sample_pct}%)")
-        return filenames
-    
-
-    # - - - - - - - - - - - - - - - - - - - - 
-    def get_pmc_json_filenames(self):
-    # - - - - - - - - - - - - - - - - - - - - 
-        log_it(f"INFO, retrieving list of json.gz pmc files to be rdfized")
-        filenames = list()
-        basedir = self.fetchdir + "/pmc"
-        for root, dirs, files in os.walk(basedir):
-            for file in files: 
-                if file.endswith("json.gz") and in_sample(file, self.sample_pct):
-                    filenames.append(root + "/" + file)
-        filenames.sort()
-        log_it(f"INFO, retrieved {len(filenames)} json.gz pmc file names to be rdfized (sample: {self.sample_pct}%)")
-        return filenames
-    
-
-    # - - - - - - - - - - - - - - - - - - - - 
-    def write_ttl_gz_files_for_medline(self):
-    # - - - - - - - - - - - - - - - - - - - - 
-        pack_size = 500
-        filenames = self.get_medline_json_filenames()
-        pack_num = 0
-        while pack_num * pack_size < len(filenames):
-            pack_ttlname = self.ttldir + f"/data_medline_{pack_num:04d}.ttl.gz"
-            idx = pack_num * pack_size
-            input_files = filenames[idx : idx + pack_size]
-            #print("DEBUG", pack_ttlname, idx)
-            self.write_ttl_gz_file_for_publi_list(input_files, pack_ttlname)
-            pack_num += 1
-
-
-    # - - - - - - - - - - - - - - - - - - - - 
-    def write_ttl_gz_files_for_pmc(self):
-    # - - - - - - - - - - - - - - - - - - - - 
-        pack_size = 40
-        filenames = self.get_pmc_json_filenames()
-        pack_num = 0
-        while pack_num * pack_size < len(filenames):
-            pack_ttlname = self.ttldir + f"/data_pmc_{pack_num:04d}.ttl.gz"
-            idx = pack_num * pack_size
-            input_files = filenames[idx : idx + pack_size]
-            #print("DEBUG", pack_ttlname, idx)
-            self.write_ttl_gz_file_for_publi_list(input_files, pack_ttlname)
-            pack_num += 1
-
-
-    # - - - - - - - - - - - - - - - - - - - - 
     def write_ttl_for_ontology(self, describe_ranges_and_domains=True):
     # - - - - - - - - - - - - - - - - - - - - 
         platform = self.ns.platform
@@ -403,14 +271,14 @@ if __name__ == '__main__':
         "-p", "--platform", action="store", type="string", dest="platform_key", default="(none)",
         help="API platform key: test,prod, or local")
     parser.add_option(
-        "-s", "--sample", action="store", type="int", dest="sample_pct", default=100,
-        help="percentage of publications to rdfize, output goes to ../out/sample-N (default 100: everything, in ../out)")
+        "-c", "--chunks", action="store", type="int", dest="chunks", default=0,
+        help="test build on the first N chunks of each collection, output in <out>/chunks-N (default 0: full build)")
 
     (options, args) = parser.parse_args()
 
     platform_key = options.platform_key.lower()
     try:
-        sample_pct = check_sample_pct(options.sample_pct)
+        chunks = check_chunks(options.chunks)
     except ValueError as e:
         sys.exit(str(e))
     if platform_key not in ["local", "test", "prod"]: 
@@ -427,18 +295,15 @@ if __name__ == '__main__':
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     if args[0]=="BUILD_RDF":
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-        if len(args) < 2 or args[1] not in ["pmc", "medline", "terminology", "sources", "ontology", "queries", "void"]:
-            sys.exit("Invalid arg2, expected pmc, medline, terminology, sources, ontology, queries or void")
+        # publications are rdfized by ../colls/colls.py
+        if len(args) < 2 or args[1] not in ["terminology", "sources", "ontology", "queries", "void"]:
+            sys.exit("Invalid arg2, expected terminology, sources, ontology, queries or void")
 
         platform = ApiPlatform(platform_key)
         ns = NamespaceRegistry(platform)
-        builder = RdfBuilder(ns, sample_pct)
+        builder = RdfBuilder(ns, chunks)
 
-        if args[1] == "pmc": 
-            builder.write_ttl_gz_files_for_pmc()
-        elif args[1] == "medline": 
-            builder.write_ttl_gz_files_for_medline()
-        elif args[1] == "terminology": 
+        if args[1] == "terminology": 
             builder.write_ttl_for_terminologies()
         elif args[1] == "sources": 
             builder.write_ttl_file_for_citing_sources()
@@ -458,8 +323,8 @@ if __name__ == '__main__':
         #
         # create json file containing sibils RDF data model
         #
-        # a sample build must not replace the data model served by the API
-        fileout = "../serve/static/datamodel.json" if sample_pct >= 100 else out_root(sample_pct) + "/datamodel.json"
+        # a test build (chunks=N) must not replace the data model served by the API
+        fileout = "../serve/static/datamodel.json" if not chunks else out_root(chunks) + "/datamodel.json"
         log_it("INFO:", f"serializing SIBiLS RDF data model to: {fileout}")        
         platform = ApiPlatform(platform_key)
         builder = DataModelBuilder(platform.get_builder_sparql_service_IRI())

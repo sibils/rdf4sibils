@@ -4,14 +4,14 @@
 Uses the qlever CLI (pip install qlever) with a container runtime (docker by default).
 
 usage (from any directory):
-  qlever_service.py index stage1|final [--sample N]   build an index from the ttl files
-  qlever_service.py start build|public [--sample N]   start a server: build = stage1 index, public = final index
+  qlever_service.py index stage1|final [--chunks N]   build an index from the ttl files
+  qlever_service.py start build|public [--chunks N]   start a server: build = stage1 index, public = final index
   qlever_service.py stop build|public                 stop a server
-  qlever_service.py publish [--sample N]              stop public, make final.new the final index, start public
-  qlever_service.py rollback [--sample N]             stop public, swap final and final.old, start public
-  qlever_service.py insert build FILE... [--sample N]  add small ttl files to the running build server
+  qlever_service.py publish [--chunks N]              stop public, make final.new the final index, start public
+  qlever_service.py rollback [--chunks N]             stop public, swap final and final.old, start public
+  qlever_service.py insert build FILE... [--chunks N]  add small ttl files to the running build server
   qlever_service.py status                            show running servers
-  qlever_service.py clean stage1 [--sample N]         remove the stage1 index
+  qlever_service.py clean stage1 [--chunks N]         remove the stage1 index
 
 Indexes, under <out>/qlever (see build_paths.py):
   stage1     data + terminologies, queried while building the ontology, data model and VoID
@@ -39,7 +39,7 @@ import argparse, glob, json, os, secrets, shutil, subprocess, sys, time, urllib.
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 RDFIZE_DIR = os.path.join(THIS_DIR, "..", "rdfize")
 sys.path.insert(0, RDFIZE_DIR)
-from build_paths import ttl_dir, qlever_root, check_sample_pct, SIBILS_GRAPH  # noqa: E402
+from build_paths import ttl_dir, qlever_root, check_chunks, SIBILS_GRAPH  # noqa: E402
 
 NAME = "sibils"
 # the image used for the benchmarks in README-fix-and-benchmarks.md
@@ -196,10 +196,10 @@ def qlever(index_dir, *args):
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-def cmd_index(stage, sample):
+def cmd_index(stage, chunks):
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    src = ttl_dir(sample)
-    root = qlever_root(sample)
+    src = ttl_dir(chunks)
+    root = qlever_root(chunks)
     files = sorted(glob.glob(f"{src}/*.ttl") + glob.glob(f"{src}/*.ttl.gz"))
     if stage == "stage1":
         files = [f for f in files if os.path.basename(f) not in DERIVED_FILES]
@@ -254,8 +254,8 @@ def cmd_stop(profile):
         log(name, "is not running")
 
 
-def cmd_start(profile, sample):
-    root = qlever_root(sample)
+def cmd_start(profile, chunks):
+    root = qlever_root(chunks)
     index_dir = f"{root}/{PROFILES[profile]['stage']}"
     if not os.path.exists(f"{index_dir}/{NAME}.meta-data.json"):
         die(f"no index in {index_dir}")
@@ -273,35 +273,35 @@ def cmd_start(profile, sample):
     log(f"{profile} server running on port {PROFILES[profile]['port']()} with {index_dir}")
 
 
-def cmd_publish(sample):
-    root = qlever_root(sample)
+def cmd_publish(chunks):
+    root = qlever_root(chunks)
     if not os.path.exists(f"{root}/final.new/{NAME}.meta-data.json"):
         die(f"no index in {root}/final.new, run: index final")
     cmd_stop("public")
     shutil.rmtree(f"{root}/final.old", ignore_errors=True)
     if os.path.exists(f"{root}/final"): os.rename(f"{root}/final", f"{root}/final.old")
     os.rename(f"{root}/final.new", f"{root}/final")
-    cmd_start("public", sample)
+    cmd_start("public", chunks)
 
 
-def cmd_rollback(sample):
-    root = qlever_root(sample)
+def cmd_rollback(chunks):
+    root = qlever_root(chunks)
     if not os.path.exists(f"{root}/final.old"): die(f"no {root}/final.old to roll back to")
     cmd_stop("public")
     os.rename(f"{root}/final", f"{root}/final.tmp")
     os.rename(f"{root}/final.old", f"{root}/final")
     os.rename(f"{root}/final.tmp", f"{root}/final.old")
-    cmd_start("public", sample)
+    cmd_start("public", chunks)
 
 
-def cmd_insert(profile, files, sample):
+def cmd_insert(profile, files, chunks):
     # Used to add ontology.ttl and queries.ttl, generated from the stage1 index, to the
     # build server before the data model and VoID steps, which need them. This avoids a
     # third index build. The update lives in the server's memory only: the final index
     # is built from the files.
     # One update per file, so that blank nodes keep their identity across the file.
     import rdflib
-    root = qlever_root(sample)
+    root = qlever_root(chunks)
     port = PROFILES[profile]["port"]()
     for path in files:
         graph = rdflib.Graph().parse(path, format="turtle")
@@ -332,30 +332,30 @@ def main():
     ap.add_argument("command", choices=["index", "start", "stop", "publish", "rollback", "status", "clean", "insert"])
     ap.add_argument("target", nargs="?")
     ap.add_argument("files", nargs="*", help="ttl files, for insert")
-    ap.add_argument("--sample", type=check_sample_pct, default=100, help="sample percentage of the build (default 100)")
+    ap.add_argument("--chunks", type=check_chunks, default=0, help="test build on the first N chunks of each collection (default 0: full build)")
     a = ap.parse_args()
     # build_paths uses paths relative to the rdfize directory
     files = [os.path.abspath(f) for f in a.files]
     os.chdir(RDFIZE_DIR)
     if a.command == "index":
         if a.target not in ("stage1", "final"): die("expected: index stage1|final")
-        cmd_index(a.target, a.sample)
+        cmd_index(a.target, a.chunks)
     elif a.command in ("start", "stop"):
         if a.target not in PROFILES: die(f"expected: {a.command} build|public")
-        cmd_start(a.target, a.sample) if a.command == "start" else cmd_stop(a.target)
+        cmd_start(a.target, a.chunks) if a.command == "start" else cmd_stop(a.target)
     elif a.command == "publish":
-        cmd_publish(a.sample)
+        cmd_publish(a.chunks)
     elif a.command == "rollback":
-        cmd_rollback(a.sample)
+        cmd_rollback(a.chunks)
     elif a.command == "insert":
         if a.target not in PROFILES or not files: die("expected: insert build|public FILE...")
-        cmd_insert(a.target, files, a.sample)
+        cmd_insert(a.target, files, a.chunks)
     elif a.command == "status":
         cmd_status()
     elif a.command == "clean":
         if a.target != "stage1": die("expected: clean stage1")
-        shutil.rmtree(f"{qlever_root(a.sample)}/stage1", ignore_errors=True)
-        log("removed", f"{qlever_root(a.sample)}/stage1")
+        shutil.rmtree(f"{qlever_root(a.chunks)}/stage1", ignore_errors=True)
+        log("removed", f"{qlever_root(a.chunks)}/stage1")
 
 
 if __name__ == "__main__":

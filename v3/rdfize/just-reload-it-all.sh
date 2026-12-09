@@ -3,7 +3,7 @@
 # Rebuilds the final QLever index from the existing ttl files and publishes it,
 # without rdfizing or regenerating the ontology, data model or VoID.
 #
-# usage: just-reload-it-all.sh local|test|prod [sample=N]
+# usage: just-reload-it-all.sh local|test|prod [chunks=N]
 
 set -e
 
@@ -22,16 +22,16 @@ config_file="../config/$(hostname).config"
 if [ -f "$config_file" ]; then source "$config_file"; fi
 python=${SIBILS_PYTHON:-python}
 
-sample=100
-if [[ "$2" =~ ^sample=([0-9]+)$ ]]; then sample=${BASH_REMATCH[1]}; fi
+chunks=0
+if [[ "$2" =~ ^chunks=([0-9]+)$ ]]; then chunks=${BASH_REMATCH[1]}; fi
 
 echo "$(date) - Checking ttl files"
-$python validate_ttl.py --sample=$sample
+$python validate_ttl.py --chunks=$chunks
 
 echo "$(date) - Indexing everything"
-$python ../qlever/qlever_service.py index final --sample=$sample
+$python ../qlever/qlever_service.py index final --chunks=$chunks
 
 echo "$(date) - Publishing the new index on the public server"
-$python ../qlever/qlever_service.py publish --sample=$sample
+$python ../qlever/qlever_service.py publish --chunks=$chunks
 
 echo "$(date) - end"

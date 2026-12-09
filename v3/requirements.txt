@@ -1,0 +1,21 @@
+# Python packages used by v3 (Python 3.9+)
+# Lower bounds are the versions v3 runs with on lin-202.
+# Install: python3 -m pip install --user -r requirements.txt
+# ../colls (the collection rdfization) needs only the standard library.
+
+# build: rdfize, data model, pmid queries
+requests>=2.31
+SPARQLWrapper>=2.0
+lxml>=4.6
+rdflib>=7.0          # also used by qlever/qlever_service.py (insert)
+
+# serve: FastAPI front end (serve/main.py, started by serve/fastapi_service.sh)
+fastapi>=0.103
+pydantic>=2.3
+starlette>=0.27
+uvicorn[standard]>=0.23
+gunicorn>=21.2
+
+# QLever command-line tool, used by qlever/qlever_service.py (v3 runs with 0.6.0).
+# It is usually installed on its own, e.g. pipx install qlever
+qlever>=0.6.0

@@ -7,18 +7,24 @@
 #      server, then index everything (final.new) and publish it on the public server
 #
 # usage: do-rdfize.sh local|test|prod [options]
-#   options is a comma-separated list, e.g. "sample=5,novoid":
-#     sample=N     rdfize only N% of the publications (1-100), output in ../out/sample-N,
+#   options is a comma-separated list, e.g. "chunks=4,processes=3,novoid":
+#     chunks=N     test build on the first N chunks of each collection, output in <out>/chunks-N,
 #                  skips widoco and static pages, doesn't replace ../serve/static/datamodel.json
-#     nodata       reuse the ttl files of a previous run
+#     processes=M  worker processes of the collection rdfization (default SIBILS_COLL_PROCESSES)
+#     nodata       reuse the ttl files of a previous run (collections and terminologies)
 #     novoid       reuse the existing void-sibils.ttl instead of generating it
 #     nopublish    build final.new but leave the public server as it is
 #     keepstage1   keep the stage1 index (deleted by default to save disk space)
 #     nodocs       skip widoco and static pages (widoco reads its ttl files through
 #                  symlinks in ../../../sibils-widoco, check they point to this build)
 #
-# environment: SIBILS_PYTHON (default python), and the SIBILS_QLEVER_* variables of
-# ../qlever/qlever_service.py, usually set in ../config/<hostname>.config
+# The publications of the collections (pmc, then medline) are rdfized by ../colls/colls.py,
+# which resumes an interrupted run: running this script again continues where it stopped.
+# Their progress: ../colls/colls.py pmc status [chunks=N]
+#
+# environment: SIBILS_PYTHON (default python), SIBILS_OUT_DIR, the SIBILS_QLEVER_* variables of
+# ../qlever/qlever_service.py and the SIBILS_FTP_* / SIBILS_COLL_* ones of ../colls/coll_config.py,
+# usually set in ../config/<hostname>.config
 
 set -e
 
@@ -48,21 +54,20 @@ widoco_dir="../../../sibils-widoco/"
 
 has_option() { [[ ",$options," == *",$1,"* ]]; }
 
-sample=100
-if [[ ",$options," =~ ,sample=([0-9]+), ]]; then
-  sample=${BASH_REMATCH[1]}
-  if (( sample < 1 || sample > 100 )); then
-    echo "Error, sample must be between 1 and 100, got $sample"
-    exit 3
-  fi
-fi
-if (( sample < 100 )); then ttldir="../out/sample-$sample/ttl"; else ttldir="../out/ttl"; fi
-build="$python rdfbuilder.py --platform=$platform --sample=$sample"
-qopt="--sample=$sample"
+chunks=0
+if [[ ",$options," =~ ,chunks=([0-9]+), ]]; then chunks=${BASH_REMATCH[1]}; fi
+collopt=""
+if (( chunks > 0 )); then collopt="chunks=$chunks"; fi
+if [[ ",$options," =~ ,processes=([0-9]+), ]]; then collopt="$collopt processes=${BASH_REMATCH[1]}"; fi
+outdir=${SIBILS_OUT_DIR:-../out}
+if (( chunks > 0 )); then ttldir="$outdir/chunks-$chunks/ttl"; else ttldir="$outdir/ttl"; fi
+build="$python rdfbuilder.py --platform=$platform --chunks=$chunks"
+colls="$python ../colls/colls.py"
+qopt="--chunks=$chunks"
 
 echo "platform: $platform"
 echo "options : $options"
-echo "sample  : $sample%"
+echo "chunks  : $chunks (0: everything)"
 echo "ttl dir : $ttldir"
 
 # the build server must be stopped whatever happens, it uses as much memory as the public one
@@ -73,16 +78,19 @@ if has_option nodata; then
 else
   echo "$(date) - Generating RDF data files in $ttldir"
   $build BUILD_RDF sources
+  # pmc first: medline skips the publications found in pmc
+  $colls pmc run $collopt platform=$platform
+  $colls medline run $collopt platform=$platform
+  # after the collections: it reads the concepts they cite
   $build BUILD_RDF terminology
-  $build BUILD_RDF medline
-  $build BUILD_RDF pmc
   # removes triples with is_more_specific_than cos parent field is inconsistent
   echo "$(date) - Fixing concept_mdd.ttl"
   ./fix_concept_mdd_ttl.sh $ttldir
 fi
 
 echo "$(date) - Checking ttl files, QLever stops at the first error"
-$python validate_ttl.py --sample=$sample
+# the collection files were validated chunk by chunk
+$python validate_ttl.py --chunks=$chunks --skip-collections
 
 echo "$(date) - Stage 1: indexing data and terminologies, starting the build server"
 $qlever index stage1 $qopt
@@ -124,7 +132,7 @@ else
   $qlever publish $qopt
 fi
 
-if (( sample < 100 )) || has_option nodocs; then
+if (( chunks > 0 )) || has_option nodocs; then
   echo "$(date) - Skipping widoco and static pages"
 else
   echo "$(date) - Generating widoco documentation for ontology"
