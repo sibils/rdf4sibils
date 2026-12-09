@@ -8,15 +8,15 @@
 #
 # usage: do-rdfize.sh local|test|prod [options]
 #   options is a comma-separated list, e.g. "chunks=4,processes=3,novoid":
-#     chunks=N     test build on the first N chunks of each collection, output in <out>/chunks-N,
-#                  skips widoco and static pages, doesn't replace ../serve/static/datamodel.json
+#     chunks=N     test build on the first N chunks of each collection, everything it generates
+#                  goes to <out>/chunks-N (static pages in <out>/chunks-N/static, served by
+#                  ../serve/fastapi_service.sh start chunks=N), the full build is never touched
 #     processes=M  worker processes of the collection rdfization (default SIBILS_COLL_PROCESSES)
 #     nodata       reuse the ttl files of a previous run (collections and terminologies)
 #     novoid       reuse the existing void-sibils.ttl instead of generating it
 #     nopublish    build final.new but leave the public server as it is
 #     keepstage1   keep the stage1 index (deleted by default to save disk space)
-#     nodocs       skip widoco and static pages (widoco reads its ttl files through
-#                  symlinks in ../../../sibils-widoco, check they point to this build)
+#     nodocs       skip widoco and static pages
 #
 # The publications of the collections (pmc, then medline) are rdfized by ../colls/colls.py,
 # which resumes an interrupted run: running this script again continues where it stopped.
@@ -50,7 +50,6 @@ if [ -f "$config_file" ]; then source "$config_file"; fi
 
 python=${SIBILS_PYTHON:-python}
 qlever="$python ../qlever/qlever_service.py"
-widoco_dir="../../../sibils-widoco/"
 
 has_option() { [[ ",$options," == *",$1,"* ]]; }
 
@@ -60,7 +59,8 @@ collopt=""
 if (( chunks > 0 )); then collopt="chunks=$chunks"; fi
 if [[ ",$options," =~ ,processes=([0-9]+), ]]; then collopt="$collopt processes=${BASH_REMATCH[1]}"; fi
 outdir=${SIBILS_OUT_DIR:-../out}
-if (( chunks > 0 )); then ttldir="$outdir/chunks-$chunks/ttl"; else ttldir="$outdir/ttl"; fi
+if (( chunks > 0 )); then outroot="$outdir/chunks-$chunks"; else outroot="$outdir"; fi
+ttldir="$outroot/ttl"
 build="$python rdfbuilder.py --platform=$platform --chunks=$chunks"
 colls="$python ../colls/colls.py"
 qopt="--chunks=$chunks"
@@ -132,11 +132,12 @@ else
   $qlever publish $qopt
 fi
 
-if (( chunks > 0 )) || has_option nodocs; then
+if has_option nodocs; then
   echo "$(date) - Skipping widoco and static pages"
 else
-  echo "$(date) - Generating widoco documentation for ontology"
-  $widoco_dir/doit-sibils.sh $platform
+  echo "$(date) - Generating widoco documentation for ontology in $outroot/widoco"
+  ../widoco/doit-sibils.sh $platform $ttldir $outroot/widoco
+  echo "$(date) - Generating static pages"
   $build STATIC_PAGES
 fi
 

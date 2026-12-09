@@ -17,6 +17,24 @@ fi
 source $conf_file
 
 action=$1
+# optional chunks=N: serve the static files of the test build <out>/chunks-N/static
+# (data model, widoco documentation, downloads) instead of ./static, the full build's
+chunks=0
+if [[ "$2" =~ ^chunks=([0-9]+)$ ]]; then chunks=${BASH_REMATCH[1]}
+elif [ -n "$2" ]; then echo "Error: usage is $0 start|debug|status|stop [chunks=N]"; exit 1; fi
+if (( chunks > 0 )); then
+  # SIBILS_OUT_DIR is relative to ../rdfize, like this directory's parent
+  out_dir=${SIBILS_OUT_DIR:-../out}
+  [[ "$out_dir" = /* ]] || out_dir="../rdfize/$out_dir"
+  static_dir="$out_dir/chunks-$chunks/static"
+  if [[ ( "$action" == "start" || "$action" == "debug" ) && ! -d "$static_dir/sparql/doc" ]]; then
+    echo "Error: no static pages in $static_dir, run ../rdfize/do-rdfize.sh with chunks=$chunks first"
+    exit 1
+  fi
+  export SIBILS_STATIC_DIR=$(realpath "$static_dir")
+else
+  export SIBILS_STATIC_DIR=static
+fi
 host=$(hostname)
 server=$FASTAPI_SERVER
 port=$FASTAPI_PORT
@@ -48,10 +66,12 @@ echo "scope     : $scope"
 echo "workers   : $workers"
 echo "mypython  : $mypython"
 echo "pattern   : $pattern"
+[[ "$action" == "start" || "$action" == "debug" ]] && echo "static    : $SIBILS_STATIC_DIR"
 
 
 if [ "$action" == "start" ]; then
   echo "Starting FASTAPI"
+  echo "$SIBILS_STATIC_DIR" > fastapi.static
   $mygunicorn main:app --worker-class uvicorn.workers.UvicornWorker \
   --workers $workers  --bind $server:$port --timeout 600 \
   --daemon \
@@ -76,6 +96,8 @@ elif [ "$action" == "status" ]; then
   else
     pretty_pids=$(echo $pids | tr '\n', ' ')
     echo "Running, FASTAPI process has pid(s) $pretty_pids"
+    # the static directory the running server was started with
+    [ -f fastapi.static ] && echo "Serving static files from $(cat fastapi.static)"
     exit
   fi
 

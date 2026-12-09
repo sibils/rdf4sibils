@@ -13,7 +13,7 @@ from rdf_utils import TripleList
 from ontology_builder import OntologyBuilder
 from queries_utils import QueryFileReader, Query
 from datamodel_builder import DataModelBuilder
-from build_paths import out_root, check_chunks, SIBILS_GRAPH
+from build_paths import out_root, ttl_dir, static_dir, widoco_dir, check_chunks, SIBILS_GRAPH
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "colls"))
 from state import CollPaths, load_cited, merge_cited  # noqa: E402
 import coll_config  # noqa: E402
@@ -323,8 +323,9 @@ if __name__ == '__main__':
         #
         # create json file containing sibils RDF data model
         #
-        # a test build (chunks=N) must not replace the data model served by the API
-        fileout = "../serve/static/datamodel.json" if not chunks else out_root(chunks) + "/datamodel.json"
+        # a test build (chunks=N) writes to its own static dir, not the one of the full build
+        os.makedirs(static_dir(chunks), exist_ok=True)
+        fileout = static_dir(chunks) + "/datamodel.json"
         log_it("INFO:", f"serializing SIBiLS RDF data model to: {fileout}")        
         platform = ApiPlatform(platform_key)
         builder = DataModelBuilder(platform.get_builder_sparql_service_IRI())
@@ -337,7 +338,8 @@ if __name__ == '__main__':
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     elif args[0]=="STATIC_PAGES":
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-        result = subprocess.run(['bash', '../serve/prepare_static_pages.sh'], capture_output=True, text=True) 
+        result = subprocess.run(['bash', '../serve/prepare_static_pages.sh', ttl_dir(chunks), static_dir(chunks), widoco_dir(chunks)],
+                                capture_output=True, text=True)
 
         if result.returncode == 0:
             log_it("INFO", "STATIC_PAGES", "succeeded")

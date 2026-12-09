@@ -48,7 +48,7 @@ python ./rdfize/generate_grant_terminology.py
 # check them (validate_ttl.py), index them with QLever (stage1) and start a build server
 # generate the ontology, example queries, datamodel.json, describe-model.json and VoID
 # index everything (final.new) and publish it on the public QLever server
-# generate widoco ontology documentation and static resources for fastapi (full builds only)
+# generate widoco ontology documentation and static resources for fastapi
 
 Script usage: ./rdfize/do-rdfize.sh prod|test|local [options]
   options, comma-separated:
@@ -60,9 +60,10 @@ Script usage: ./rdfize/do-rdfize.sh prod|test|local [options]
     keepstage1   keep the stage1 index
     nodocs       skip widoco and static pages
 
-Widoco (../../sibils-widoco/doit-sibils.sh) reads ontology.ttl, citing-sources.ttl and
-data_terminologies.ttl through symlinks in its own directory. Since 2026-11-24 they
-point to v3/out/ttl (full build), so a v2 build would now document v3's ontology.
+Widoco (./widoco/doit-sibils.sh) reads ontology.ttl, citing-sources.ttl and terminologies.ttl
+of the build's ttl directory and works in <out>/widoco; the jar is SIBILS_WIDOCO_JAR (default
+../../sibils-widoco/widoco.jar). ./serve/prepare_static_pages.sh then puts its output and the
+downloads in the build's static directory: ./serve/static for a full build.
 
 ./rdfize/do-rdfize.sh prod
 
@@ -76,9 +77,12 @@ packages in ./requirements.txt.
 ./rdfize/do-rdfize.sh local "chunks=2,processes=2"
 
 Only the first N chunks of each collection (in name order) are rdfized, as if they were
-the whole collection. Everything goes to <out>/chunks-N (ttl, collection state, qlever
-indexes, datamodel.json, describe-model.json), so the full build is never touched;
-widoco and static pages are skipped. The public server then serves the test index.
+the whole collection. Every step of a full build runs, but everything goes to <out>/chunks-N
+(ttl, collection state, qlever indexes, widoco, and static/ with datamodel.json,
+describe-model.json, the widoco documentation and the downloads), so the full build is never
+touched. The public server then serves the test index; to serve the test static pages too:
+  ./serve/fastapi_service.sh stop; ./serve/fastapi_service.sh start chunks=N
+and without chunks=N to go back to ./serve/static.
 
 # Collections
 
@@ -120,7 +124,7 @@ Differences with Virtuoso (v2):
 - QLever only returns Turtle and N-Triples for CONSTRUCT/DESCRIBE: /describe converts to
   JSON-LD and RDF/XML with rdflib, but direct /sparql users lose those two formats
 - /describe .html is rendered by FastAPI (Virtuoso's x-nice-microdata is gone)
-- /describe/model is precomputed at build time (static/describe-model.json)
+- /describe/model is precomputed at build time (describe-model.json in the static directory)
 - queries must declare their prefixes, QLever has no built-in ones
 - QLever reports xsd:integer values as xsd:int (mapped back in datamodel.json)
 - all literals are written on one line (newlines escaped), as Turtle requires for "..."

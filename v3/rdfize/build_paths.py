@@ -30,6 +30,20 @@ def colls_dir(chunks=0):
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# files served by FastAPI under /static (data model, widoco documentation, downloads):
+# ../serve/static for a full build, <out_root>/static for a test build, served with
+# ../serve/fastapi_service.sh start chunks=N
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+def static_dir(chunks=0):
+    if chunks: return out_root(chunks) + "/static"
+    return "../serve/static"
+
+
+def widoco_dir(chunks=0):
+    return out_root(chunks) + "/widoco"
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # QLever index directories live under SIBILS_QLEVER_DIR when set (full build only,
 # e.g. to put them on another disk), else under <out_root>/qlever
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - -

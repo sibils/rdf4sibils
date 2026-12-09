@@ -1,0 +1,130 @@
+# -----------------------------------------------------------------------------------------
+# Build and run SIBiLS RDF (v3) on 3 chunks of pmc and 3 chunks of medline
+# -----------------------------------------------------------------------------------------
+# A test build: about 15,000 pmc and 90,000 medline publications, ~250M triples,
+# about 30 min on lin-202. It runs every step of a full release, but everything it generates
+# goes to out/chunks-3 (ttl, qlever indexes, widoco, static pages), so the full build
+# (out/ttl, out/qlever, serve/static) is never touched.
+# Paths below are relative to the v3 directory.
+
+cd /scratch/work/rdf4sibils/v3
+
+# settings of this machine (FTP server, python, QLever ports, SIBILS_OUT_DIR, ...);
+# do-rdfize.sh reads this file itself, colls.py needs it in the shell
+
+source config/$(hostname).config
+python=${SIBILS_PYTHON:-python3}
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# 1. Inputs: pmids cited by SIB resources, terminologies
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# This step can be skipped if the current version of terminologies is the ones you want to work with.
+
+# pmids cited by Cellosaurus, Rhea, SwissLipids and UniProtKB -> out/pmids/*-pmid.txt
+# they mark the cited publications (dcterms:isReferencedBy); skip if out/pmids is up to date
+
+./pmid_queries/get-all-pmids.sh
+
+# terminology json files of release SIBILS_TERMINOLOGY_DIR (v.t8) -> out/terminologies
+# remote: tar + scp from pam@rdfizer (needs your ssh key there), local: plain copy
+
+./rdfize/get_terminologies.sh remote
+
+# grant (funder) terminology -> out/terminologies/grant_v2.json
+$python rdfize/generate_grant_terminology.py
+
+# out/terminologies/my-current-version.txt maps terminology ids to json files: it is
+# edited by hand (current-version.txt + manual entries), check that every file it names exists
+cut -f2 out/terminologies/my-current-version.txt | while read f; do [ -f out/terminologies/$f ] || echo "missing $f"; done
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# 2. Rdfize the publications: pmc first, then medline (it skips the pmids found in pmc)
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# Each chunk is downloaded from FTP, rdfized, validated with serdi, then its downloads are
+# deleted. Output: out/chunks-3/ttl/data_<coll>_<chunk>_<part>.ttl.gz, plus the cited
+# concepts and the run state in out/chunks-3/collections/<coll>/.
+
+# pmc, 3 chunks with 3 worker processes; "run" waits until the end (~5 min)
+
+$python colls/colls.py pmc run chunks=3 processes=3
+
+# medline, 3 chunks (~3 min)
+
+$python colls/colls.py medline run chunks=3 processes=3
+
+# progress, speed, memory, ETA, failed chunks (in another shell while it runs: add "watch")
+
+$python colls/colls.py pmc status chunks=3
+$python colls/colls.py medline status chunks=3
+
+# to run in the background instead of "run", and stop / resume it:
+#   $python colls/colls.py pmc start chunks=3 processes=3
+#   $python colls/colls.py pmc stop chunks=3          # after the chunks in progress ("stop now": at once)
+#   $python colls/colls.py pmc resume chunks=3        # done chunks skipped, others redone
+#   $python colls/colls.py pmc reset chunks=3 yes     # delete everything of this run
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# 3. Rdfize terminologies, index with QLever, publish
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# do-rdfize.sh does every remaining step (~20 min):
+#   - citing sources, then terminologies with only the concepts cited by the 6 chunks
+#     (plus their parents); the collections are skipped since their chunks are done
+#   - checks the ttl files, builds the stage1 index and starts a build server (port 7020)
+#   - ontology, example queries, data model and VoID, from the build server
+#   - builds the final index and publishes it: the public server (port 7019) restarts on it
+#   - widoco documentation of the ontology (out/chunks-3/widoco) and static pages for FastAPI
+#     in out/chunks-3/static: datamodel.json, describe-model.json, widoco doc, downloads
+# add ",nopublish" to the options to keep the public server on its current index,
+# ",nodocs" to skip widoco and the static pages
+
+cd rdfize
+./do-rdfize.sh local "chunks=3,processes=3"
+cd ..
+
+# check the public QLever server: state, then number of triples
+$python qlever/qlever_service.py status
+curl -s -H "Accept: application/sparql-results+json" \
+     --data-urlencode "query=SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }" http://localhost:7019
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# 4. Start the FastAPI backend
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# gunicorn on FASTAPI_SERVER:FASTAPI_PORT (localhost:8088 on lin-202); it queries QLever on 7019
+# chunks=3: serve the static pages of this build (out/chunks-3/static) instead of serve/static,
+# so data model, /describe/model, /rdf-ontology and downloads are those of the test release;
+# a running FastAPI must be restarted ("stop" says so if none is running)
+cd serve
+./fastapi_service.sh stop
+./fastapi_service.sh start chunks=3
+./fastapi_service.sh status          # last line: the static directory it serves
+cd ..
+
+# backend URLs (from lin-202):
+#   http://localhost:8088/              home page
+#   http://localhost:8088/api-methods   API documentation (Swagger)
+#   http://localhost:8088/release-info
+# from your own machine, through an ssh tunnel, then the same URLs in a browser:
+#   ssh -L 8088:localhost:8088 -L 7019:localhost:7019 lin-202.swiss-prot.ch
+#   http://localhost:8088/rdf-ontology   ontology documentation (widoco)
+#   http://localhost:8088/rdf-downloads  download page, archives of this build's ttl files
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# 5. Back to the full index afterwards
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# restart the public server on out/qlever/final (no --chunks = full build)
+$python qlever/qlever_service.py stop public
+$python qlever/qlever_service.py start public
+
+# restart FastAPI on serve/static (no chunks = full build)
+cd serve
+./fastapi_service.sh stop
+./fastapi_service.sh start
+cd ..
