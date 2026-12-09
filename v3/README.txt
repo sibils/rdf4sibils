@@ -53,6 +53,7 @@ either in ./out/fetch/pmc subtree or in ./out/fetch/medline subtree
 # get a tar.gz from server and decompresses it to ./out/terminologies
 # get grant data and generates grant grant_terminology
 # CAUTION 1 : you need a ssh key that is authorized on rdfizer server called by script
+# terminology source dir: SIBILS_TERMINOLOGY_DIR in ./config/<hostname>.config
 # CAUTION 2 : my-current-version.txt needs to be manually edited cos contains inconsistencies
 
 ./rdfize/get_terminologies.sh local
