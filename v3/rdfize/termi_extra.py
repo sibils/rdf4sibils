@@ -217,6 +217,15 @@ class TermiExtraRegistry:
 
         self.uniprot_swissprot = TermiExtra(ns, "uniprot_swissprot", "uniprot", "UniProtKB/SwissProt", "http://purl.uniprot.org/uniprot/{cpt_id}", "https://www.uniprot.org/uniprotkb/{cpt_id}/entry")
         
+        self.uberon = TermiExtra(ns, "uberon", "UBERON", "Uber-anatomy ontology", None, None)
+        self.uberon.concept_rdf_id = types.MethodType(lambda self, cpt_id: cpt_id[7:], self.uberon)
+        self.uberon.concept_exact_match = types.MethodType(lambda self, cpt_id: "http://purl.obolibrary.org/obo/" + cpt_id.replace(":", "_"), self.uberon)
+
+        self.envthes = TermiExtra(ns, "envthes", "EnvThes", "Environmental Thesaurus (eLTER EnvThes)", None, None)
+        self.envthes.concept_rdf_id = types.MethodType(lambda self, cpt_id: cpt_id[3:], self.envthes)
+        self.envthes.concept_exact_match = types.MethodType(lambda self, cpt_id: "http://vocabs.lter-europe.net/EnvThes/" + cpt_id[3:], self.envthes)
+        self.envthes.concept_see_also = types.MethodType(lambda self, cpt_id: "https://vocabs.lter-europe.net/EnvThes/en/page/" + cpt_id[3:], self.envthes)
+
         self.grant = TermiExtra(ns, "grant", "GRANT", "Open Funder Registry", "{cpt_id}", None)
         self.grant.concept_IRI = self.grant_concept_IRI
         self.grant.concept_notation = self.grant_concept_notation
@@ -228,7 +237,7 @@ class TermiExtraRegistry:
             self.covocproteinsgenomes, self.detectionmethods, self.disprot_type1, self.disprot_type2, self.disprot_type3, self.disprot_type4, 
             self.drugbank, self.eco, self.envo, self.flopo, self.go_bp, self.go_cc, self.go_mf, self.icdo3, self.ictv, self.ictv_subset, self.license, 
             self.lotus, self.mdd, self.mesh, self.ncbitaxon_full, self.ncbitaxon_models, self.ncbitaxon_viruses, self.ncit, self.nextprot, self.ott, 
-            self.po, self.ppiptm, self.psimi, self.pubchemmesh, self.robiext, self.ror, self.uniprot_swissprot, self.grant ]
+            self.po, self.ppiptm, self.psimi, self.pubchemmesh, self.robiext, self.ror, self.uniprot_swissprot, self.uberon, self.envthes, self.grant ]
 
         self.id2termi = dict()
         for el in self.terminologies: self.id2termi[el.concept_source] = el
@@ -648,5 +657,23 @@ if __name__ == '__main__':
         "concept_exact_match" : "http://purl.uniprot.org/uniprot/Q54NB6",
         "concept_see_also"    : "https://www.uniprot.org/uniprotkb/Q54NB6/entry"        
     })                                      
+
+    errors += test_result(tex.uberon, "UBERON:0000002", {
+        "rdf_id"              : "UBERON",
+        "local_IRI"           : "sibilt:UBERON",
+        "local_concept_IRI"   : "sibilc:UBERON_0000002",
+        "concept_notation"    : "UBERON:0000002",
+        "concept_exact_match" : "http://purl.obolibrary.org/obo/UBERON_0000002",
+        "concept_see_also"    : None
+    })
+
+    errors += test_result(tex.envthes, "et:10117", {
+        "rdf_id"              : "EnvThes",
+        "local_IRI"           : "sibilt:EnvThes",
+        "local_concept_IRI"   : "sibilc:EnvThes_10117",
+        "concept_notation"    : "EnvThes:10117",
+        "concept_exact_match" : "http://vocabs.lter-europe.net/EnvThes/10117",
+        "concept_see_also"    : "https://vocabs.lter-europe.net/EnvThes/en/page/10117"
+    })
 
     print("ERRORs:", errors)
