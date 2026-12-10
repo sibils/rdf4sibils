@@ -15,16 +15,12 @@
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# Steps 2 and 3 (obsolete for the build since 2026-12)
+# Steps 2 and 3 (v2 only, removed from v3 in 2026-12)
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 v3 rdfizes every publication of the pmc and medline collections from FTP chunks (see
 "Collections" below), not only the cited ones fetched from the API. The scripts that
-fetched the cited publications are kept, but the build no longer reads ./out/fetch:
-
-./coll_queries/search-collections.sh   => ./out/colls/merged-mapping.txt
-./fetch_json/fetch-pmc.sh              => ./out/fetch/pmc
-./fetch_json/fetch-medline.sh          => ./out/fetch/medline
+fetched the cited publications are in ../v2 (coll_queries, fetch_json).
 
 Step 1 is still needed: ./out/pmids/*-pmid.txt marks the publications cited by SIB
 resources (dcterms:isReferencedBy).
