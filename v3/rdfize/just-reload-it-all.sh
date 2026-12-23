@@ -29,6 +29,11 @@ echo "$(date) - Checking ttl files"
 $python validate_ttl.py --chunks=$chunks
 
 echo "$(date) - Indexing everything"
+# as in do-rdfize.sh: a full build pauses the public server while it indexes
+trap '$python ../qlever/qlever_service.py resume public' EXIT
+if (( chunks == 0 )) && [[ "${SIBILS_QLEVER_PAUSE_PUBLIC:-1}" != "0" ]]; then
+  $python ../qlever/qlever_service.py pause public
+fi
 $python ../qlever/qlever_service.py index final --chunks=$chunks
 
 echo "$(date) - Publishing the new index on the public server"

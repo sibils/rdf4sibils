@@ -292,7 +292,7 @@ class DataModelBuilder:
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-    def retrieve_and_save_model(self, jsonfile):
+    def retrieve_and_save_model(self, jsonfile, note=""):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         entities = dict()
 
@@ -305,6 +305,8 @@ class DataModelBuilder:
         data = dict()
         data["entities"] = entities
         data["pfx2url"] = self.pfx2url
+        # says when the counts don't cover the whole data
+        if note: data["counts_from"] = note
         f_out = open(jsonfile, "w", encoding="utf-8")
         json.dump(data, f_out, indent=2, ensure_ascii=False)
         f_out.close()

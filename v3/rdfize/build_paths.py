@@ -1,3 +1,4 @@
+import json
 import os
 
 # Paths shared by rdfbuilder.py, validate_ttl.py, ../qlever/qlever_service.py and ../colls
@@ -51,6 +52,25 @@ def qlever_root(chunks=0):
     env = os.getenv("SIBILS_QLEVER_DIR", "")
     if env and not chunks: return env
     return out_root(chunks) + "/qlever"
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# which chunks the stage1 index holds, written by ../qlever/qlever_service.py index stage1:
+# {"sample": 20, "complete": false, "collections": {"pmc": {"chunks": 1394, "sampled": 20, "names": [...]}, ...}}
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+def sample_file(chunks=0):
+    return out_root(chunks) + "/stage1-sample.json"
+
+
+def sample_note(chunks=0):
+    """A sentence on the origin of the counts computed on stage1, "" when it held all the data."""
+    try:
+        with open(sample_file(chunks)) as f: info = json.load(f)
+    except (OSError, ValueError):
+        return ""
+    if info.get("complete", True): return ""
+    parts = " and ".join(f"{c['sampled']} of the {c['chunks']} {coll} chunks" for coll, c in info["collections"].items())
+    return f"Counts computed on a sample of the data ({parts}), not on the whole dataset"
 
 
 def check_chunks(value):

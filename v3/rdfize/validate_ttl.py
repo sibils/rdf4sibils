@@ -48,6 +48,25 @@ def check_syntax(path):
     return res.stderr.strip().replace("(stdin)", os.path.basename(path)).replace("-:", os.path.basename(path) + ":")
 
 
+def check_dates_in_text(text, max_examples=MAX_EXAMPLES):
+    """Same check as check_dates on ttl text in memory: (invalid dates, dates, invalid values).
+    Only the lines holding a typed literal are looked at, much faster than reading files again."""
+    bad, count, examples = 0, 0, []
+    pos = text.find('"^^')
+    while pos >= 0:
+        end = text.find("\n", pos)
+        if end < 0: end = len(text)
+        line = text[text.rfind("\n", 0, pos) + 1:end]
+        for m in DATE_LITERAL.finditer(line):
+            count += 1
+            kind = m.group(2) or m.group(3)
+            if not VALID[kind].fullmatch(m.group(1)):
+                bad += 1
+                if len(examples) < max_examples: examples.append(f'invalid xsd:{kind} "{m.group(1)}"')
+        pos = text.find('"^^', end)
+    return bad, count, examples
+
+
 def check_dates(path):
     bad, count, examples = 0, 0, []
     with open_text(path) as f:

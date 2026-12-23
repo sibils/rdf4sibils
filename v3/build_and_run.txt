@@ -85,6 +85,11 @@ $python colls/colls.py medline status chunks=3
 # add ",nopublish" to the options to keep the public server on its current index,
 # ",nodocs" to skip widoco and the static pages
 
+#
+# stage1 indexes 20 chunks of each collection by default, so all of them here; "sample=1" tries the
+# sampling of a full build. ",exactcounts" adds the exact counts on the final index.
+# After a failure: ",from=stage1", "derived", "final" or "publish" restarts at that step.
+
 cd rdfize
 ./do-rdfize.sh local "chunks=3,processes=3"
 cd ..

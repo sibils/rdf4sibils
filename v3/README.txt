@@ -50,11 +50,14 @@ Script usage: ./rdfize/do-rdfize.sh prod|test|local [options]
   options, comma-separated:
     chunks=N     test build on the first N chunks of each collection, see below
     processes=M  worker processes of the collection rdfization
-    nodata       reuse the ttl files of a previous run
+    sample=S     chunks of each collection indexed in stage1 (default SIBILS_SAMPLE_CHUNKS or 20, 0: all)
+    from=STEP    restart at stage1, derived, final or publish, after a failure
+    nodata       reuse the ttl files of a previous run (same as from=stage1)
     novoid       reuse the existing void-sibils.ttl
     nopublish    build the final index but leave the public server as it is
     keepstage1   keep the stage1 index
     nodocs       skip widoco and static pages
+    exactcounts  at the end, try the exact data model counts on the full index (see below)
 
 Widoco (./widoco/doit-sibils.sh) reads ontology.ttl, citing-sources.ttl and terminologies.ttl
 of the build's ttl directory and works in <out>/widoco; the jar is SIBILS_WIDOCO_JAR (default
@@ -86,7 +89,9 @@ and without chunks=N to go back to ./serve/static.
 
 Each chunk (bib, sen and ana files on FTP, ~5,000 pmc or 30,000 medline publications) is
 handled by one worker process: download, publications streamed and rdfized in memory,
-ttl.gz parts of ~SIBILS_TTL_PART_MB validated with serdi, then a done record. A stopped or
+ttl.gz parts of ~SIBILS_TTL_PART_MB validated with serdi, then a done record. Blank nodes are
+named <chunk>_<number>: unique over all the files, and the same from one run to the next. The
+number is padded with zeros, which makes the QLever index smaller. A stopped or
 crashed run resumes where it was: done chunks are skipped, failed and unfinished ones redone.
   ./colls/colls.py pmc start processes=7        in the background
   ./colls/colls.py pmc status [watch]           %, speed (publis/s, triples/s), memory, ETA
@@ -101,20 +106,34 @@ and ./config/<hostname>.config. Baseline only: r1/updates and deletions are not 
 # QLever
 
 ./qlever/qlever_service.py (run with --help) wraps the qlever CLI and docker:
-  index stage1|final, start|stop build|public, insert, publish, rollback, status, clean
-Settings: SIBILS_QLEVER_* in ./config/<hostname>.config, documented in the script.
+  index stage1|final, index-status, start|stop build|public|counts, pause|resume public, insert,
+  publish, rollback, status, clean
+Settings: SIBILS_QLEVER_* in ./config/<hostname>.config, documented in the script. Memory, threads
+and timeouts are sized from the host when unset, separately for the index build and for each server:
+./rdfize/resources.py prints and documents them.
 - build server: port 7020, long timeout, only up during do-rdfize.sh
 - public server: port 7019, 300 s timeout, behind nginx (./nginx/nginx-rdf4sibils-qlever.conf)
 - indexes in ./out/qlever (or SIBILS_QLEVER_DIR): stage1, final.new, final, final.old.
   publish swaps final.new in, rollback swaps final.old back.
 - the access token is SIBILS_QLEVER_ACCESS_TOKEN, or generated in ./out/qlever/access-token
-- tuning from README-fix-and-benchmarks.md: 16 gz input streams, 6G sort memory,
-  5M triples per batch, 11G for queries, 2G cache, 16 threads per query (set on start)
+- an index build first checks the free disk, available memory and open files limit, and doesn't
+  start if they're too low (--force to start anyway). index-status shows its progress.
+- a full build pauses the public server of the same host while it indexes, and starts it again
 
 Two-stage build: the ontology's domains and ranges, the data model and VoID are
-computed from the data, so the data is indexed first (stage1). ontology.ttl and
+computed from the data, so a sample of it is indexed first (stage1): sample=S chunks of each
+collection, spread over the collection, with all the terminologies. ontology.ttl and
 queries.ttl are then added to the build server with a SPARQL update, because the data
-model and VoID need them, and the final index is built from all the files.
+model and VoID need them, and the final index is built from all the files: the full data is
+indexed only once. When the sample isn't the whole data, ontology.ttl, datamodel.json and
+void-sibils.ttl say that their counts come from a sample. A class or property absent from the
+sample is missing in them.
+
+Exact counts (optional): ./rdfize/exact_counts.py [--chunks N] [--void], or the exactcounts
+option, runs the data model queries on the full index, from the cheapest to the most expensive.
+It reports which ones fail, their time and memory, and the classes and properties that the
+sample missed. Results in <out>/exact-counts; the published files aren't changed. The public
+server is down meanwhile. A second run only redoes the failed queries.
 
 Differences with Virtuoso (v2):
 - QLever only returns Turtle and N-Triples for CONSTRUCT/DESCRIBE: /describe converts to

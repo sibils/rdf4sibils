@@ -5,12 +5,17 @@
   SIBILS_FTP_<COLL>_BIB      FTP folders of a collection, e.g. SIBILS_FTP_PMC_ANA
   SIBILS_FTP_<COLL>_SEN
   SIBILS_FTP_<COLL>_ANA
-  SIBILS_COLL_PROCESSES      default number of worker processes (each handles one chunk at a time)
+  SIBILS_COLL_PROCESSES      default number of worker processes, each handles one chunk at a time
+                             (one per CPU when unset, see ../rdfize/resources.py)
   SIBILS_TTL_PART_MB         a chunk's ttl is split into ttl.gz parts of about this size (default 500)
   SIBILS_TTL_GZ_LEVEL        gzip level of the ttl parts (default 3; on pmc ttl, 6 and 9 make files 11% smaller
                              but compress 2.7x and 6x slower)
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rdfize"))
+import resources  # noqa: E402
 
 FTP_SERVER = os.getenv("SIBILS_FTP_SERVER", "denver.lan.text-analytics.ch")
 PUBLI_COLLECTIONS = [c for c in os.getenv("SIBILS_PUBLI_COLLECTIONS", "pmc,medline").split(",") if c]
@@ -43,7 +48,7 @@ def ftp_dirs(coll):
 
 
 def default_processes():
-    return int(os.getenv("SIBILS_COLL_PROCESSES", "3"))
+    return int(resources.setting("SIBILS_COLL_PROCESSES"))
 
 
 def ttl_part_bytes():

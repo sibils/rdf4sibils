@@ -1,7 +1,7 @@
 from namespace_registry import NamespaceRegistry
 from ApiCommon import log_it
 from termi_extra import TermiExtraRegistry, TermiExtra
-from rdf_utils import TripleList
+from rdf_utils import TripleList, getBlankNode
 
 class PubliRdfizer:
 
@@ -80,6 +80,38 @@ class PubliRdfizer:
             return None
         iri = tx.concept_IRI(cpt_id)            
         return iri
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    def append_annotation_triples(self, triples, publi_uri, part_uri, annot):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        # The triples of an annotation of the sentence part_uri. Annotations are 90% of
+        # the triples: their lines are written as one block, same format as TripleList.append
+        ns = self.ns
+        annot_bn = getBlankNode()
+        # the named entity found
+        cpt_IRI = self.get_term_URIRef_from_annot(annot)
+        if cpt_IRI is None:
+            triples.append(publi_uri, ns.sibilo.hasAnnotation, annot_bn)
+            triples.append(annot_bn, ns.rdf.type, ns.sibilo.NexAnnotation)
+            return
+        target_bn = getBlankNode()
+        selector_bn = getBlankNode()
+        start_pos = int(annot["start_index"]) # index of concept form in the sentence
+        end_pos = start_pos + int(annot["concept_length"])
+        oa, rdf_type = ns.oa, ns.rdf.type
+        triples.lines.append(
+            f"{publi_uri} {ns.sibilo.hasAnnotation} {annot_bn} . \n"
+            f"{annot_bn} {rdf_type} {ns.sibilo.NexAnnotation} . \n"
+            f"{annot_bn} {oa.hasBody} {cpt_IRI} . \n"
+            f"{annot_bn} {oa.hasTarget} {target_bn} . \n"
+            f"{target_bn} {rdf_type} {ns.sibilo.AnnotationTarget} . \n"
+            f"{target_bn} {oa.hasSource} {part_uri} . \n"
+            f"{target_bn} {oa.hasSelector} {selector_bn} . \n"
+            f"{selector_bn} {rdf_type} {oa.TextPositionSelector} . \n"
+            f"{selector_bn} {oa.start} {ns.xsd.integer(start_pos)} . \n"
+            f"{selector_bn} {oa.end} {ns.xsd.integer(end_pos)} . \n"
+            f"{selector_bn} {oa.exact} {ns.xsd.string(annot['concept_form'])} . \n")
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

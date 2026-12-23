@@ -1,8 +1,8 @@
 #!/bin/bash
 #
 # Builds SIBiLS RDF with QLever, in two stages:
-#   1. rdfize the publications and terminologies, check the ttl files, index them (stage1)
-#      and start a build server on that index
+#   1. rdfize the publications and terminologies, check the ttl files, index a sample of the
+#      publications with all the terminologies (stage1) and start a build server on that index
 #   2. generate the ontology, example queries, data model and VoID against the build
 #      server, then index everything (final.new) and publish it on the public server
 #
@@ -12,11 +12,29 @@
 #                  goes to <out>/chunks-N (static pages in <out>/chunks-N/static, served by
 #                  ../serve/fastapi_service.sh start chunks=N), the full build is never touched
 #     processes=M  worker processes of the collection rdfization (default SIBILS_COLL_PROCESSES)
+#     sample=S     chunks of each collection indexed in stage1, spread over the collection
+#                  (default SIBILS_SAMPLE_CHUNKS, else 20; 0: all of them). The ontology's domains
+#                  and ranges, the data model and VoID are computed on this sample
+#     from=STEP    start at a later step, after a failure, with the files of the previous run:
+#                    stage1   index stage1 and everything after (same as nodata)
+#                    derived  ontology, queries, data model, VoID, from the existing stage1 index
+#                    final    index everything
+#                    publish  publish the index built in final.new
 #     nodata       reuse the ttl files of a previous run (collections and terminologies)
 #     novoid       reuse the existing void-sibils.ttl instead of generating it
 #     nopublish    build final.new but leave the public server as it is
 #     keepstage1   keep the stage1 index (deleted by default to save disk space)
 #     nodocs       skip widoco and static pages
+#     exactcounts  at the end, try the exact counts of the data model on the full index and report
+#                  what fails and how long it takes, see exact_counts.py. The public server is down
+#                  meanwhile
+#
+# A full build pauses the public server of this host while it indexes (they don't fit in memory
+# together) and starts it again at the end, also after a failure; SIBILS_QLEVER_PAUSE_PUBLIC=0
+# to leave it running. Test builds never pause it, except for exactcounts.
+# Memory and CPU settings are sized from the host, see resources.py.
+# A full build takes days: run it in tmux or with nohup. Progress of an index build:
+#   ../qlever/qlever_service.py index-status
 #
 # The publications of the collections (pmc, then medline) are rdfized by ../colls/colls.py,
 # which resumes an interrupted run: running this script again continues where it stopped.
@@ -58,6 +76,18 @@ if [[ ",$options," =~ ,chunks=([0-9]+), ]]; then chunks=${BASH_REMATCH[1]}; fi
 collopt=""
 if (( chunks > 0 )); then collopt="chunks=$chunks"; fi
 if [[ ",$options," =~ ,processes=([0-9]+), ]]; then collopt="$collopt processes=${BASH_REMATCH[1]}"; fi
+sample=${SIBILS_SAMPLE_CHUNKS:-20}
+if [[ ",$options," =~ ,sample=([^,]*), ]]; then sample=${BASH_REMATCH[1]}; fi
+if ! [[ "$sample" =~ ^[0-9]+$ ]]; then echo "Error, invalid sample '$sample', expected a number of chunks"; exit 3; fi
+# steps: 1 data, 2 stage1, 3 derived, 4 final, 5 publish
+first=1
+if has_option nodata; then first=2; fi
+if [[ ",$options," =~ ,from=([^,]*), ]]; then
+  case "${BASH_REMATCH[1]}" in
+    stage1) first=2;; derived) first=3;; final) first=4;; publish) first=5;;
+    *) echo "Error, invalid from=${BASH_REMATCH[1]}, expected stage1, derived, final or publish"; exit 3;;
+  esac
+fi
 outdir=${SIBILS_OUT_DIR:-../out}
 if (( chunks > 0 )); then outroot="$outdir/chunks-$chunks"; else outroot="$outdir"; fi
 ttldir="$outroot/ttl"
@@ -68,12 +98,19 @@ qopt="--chunks=$chunks"
 echo "platform: $platform"
 echo "options : $options"
 echo "chunks  : $chunks (0: everything)"
+echo "sample  : $sample chunks per collection in stage1 (0: all)"
 echo "ttl dir : $ttldir"
+$python resources.py
 
-# the build server must be stopped whatever happens, it uses as much memory as the public one
-trap '$qlever stop build' EXIT
+# the build server must be stopped whatever happens, it uses as much memory as the public one,
+# which is started again if it was paused
+trap '$qlever stop build; $qlever resume public' EXIT
 
-if has_option nodata; then
+pause_public() {
+  if (( chunks == 0 )) && [[ "${SIBILS_QLEVER_PAUSE_PUBLIC:-1}" != "0" ]]; then $qlever pause public; fi
+}
+
+if (( first > 1 )); then
   echo "$(date) - Skipping generating RDF data files in $ttldir"
 else
   echo "$(date) - Generating RDF data files in $ttldir"
@@ -88,12 +125,19 @@ else
   ./fix_concept_mdd_ttl.sh $ttldir
 fi
 
+if (( first <= 2 )); then
 echo "$(date) - Checking ttl files, QLever stops at the first error"
 # the collection files were validated chunk by chunk
 $python validate_ttl.py --chunks=$chunks --skip-collections
 
-echo "$(date) - Stage 1: indexing data and terminologies, starting the build server"
-$qlever index stage1 $qopt
+echo "$(date) - Stage 1: indexing a sample of the data and the terminologies"
+pause_public
+$qlever index stage1 --sample $sample $qopt
+fi
+
+if (( first <= 3 )); then
+echo "$(date) - Starting the build server"
+pause_public
 $qlever start build $qopt
 
 echo "$(date) - Generating RDF ontology file"
@@ -121,9 +165,13 @@ fi
 
 $qlever stop build
 if ! has_option keepstage1; then $qlever clean stage1 $qopt; fi
+fi
 
+if (( first <= 4 )); then
 echo "$(date) - Stage 2: indexing everything"
+pause_public
 $qlever index final $qopt
+fi
 
 if has_option nopublish; then
   echo "$(date) - Not publishing, the new index is in final.new"
@@ -139,6 +187,12 @@ else
   ../widoco/doit-sibils.sh $platform $ttldir $outroot/widoco
   echo "$(date) - Generating static pages"
   $build STATIC_PAGES
+fi
+
+if has_option exactcounts; then
+  echo "$(date) - Trying the exact counts on the full index"
+  # an experiment: its failure isn't one of the build
+  $python exact_counts.py --chunks=$chunks || echo "WARNING, exact counts failed, see above"
 fi
 
 echo "$(date) - end"

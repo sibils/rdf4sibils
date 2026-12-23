@@ -164,30 +164,8 @@ class MedlineRdfizer(PubliRdfizer):
             annot_sen_num = annot["sentence_number"]
             if annot_sen_num not in sentence_number2rank: continue
 
-            annot_bn = getBlankNode()
-            triples.append(publi_uri, ns.sibilo.hasAnnotation, annot_bn)
-            triples.append(annot_bn, ns.rdf.type, ns.sibilo.NexAnnotation)
-            
-            # the named entity found
-            cpt_IRI = self.get_term_URIRef_from_annot(annot)
-            if cpt_IRI is None: continue
-            triples.append(annot_bn, ns.oa.hasBody, cpt_IRI)
-            target_bn = getBlankNode()
-            triples.append(annot_bn, ns.oa.hasTarget, target_bn)
-
-            rank = sentence_number2rank[annot_sen_num]
-            part_uri = self.get_sentence_part_URIRef(publi_uri, rank) # sentence_number is an annot property
-            triples.append(target_bn, ns.rdf.type, ns.sibilo.AnnotationTarget)
-            triples.append(target_bn, ns.oa.hasSource, part_uri)
-            selector_bn = getBlankNode()
-            triples.append(target_bn, ns.oa.hasSelector, selector_bn)
-            triples.append(selector_bn, ns.rdf.type, ns.oa.TextPositionSelector)
-            start_pos = int(annot["start_index"]) # index of concept form in the sentence
-            triples.append(selector_bn, ns.oa.start, ns.xsd.integer(start_pos))
-            end_pos = start_pos + int(annot["concept_length"])
-            triples.append(selector_bn, ns.oa.end, ns.xsd.integer(end_pos))
-            concept_form = annot["concept_form"]
-            triples.append(selector_bn, ns.oa.exact, ns.xsd.string(concept_form))
+            part_uri = self.get_sentence_part_URIRef(publi_uri, sentence_number2rank[annot_sen_num])
+            self.append_annotation_triples(triples, publi_uri, part_uri, annot)
 
         return triples
 

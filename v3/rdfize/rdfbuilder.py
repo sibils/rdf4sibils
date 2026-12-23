@@ -13,7 +13,7 @@ from rdf_utils import TripleList
 from ontology_builder import OntologyBuilder
 from queries_utils import QueryFileReader, Query
 from datamodel_builder import DataModelBuilder
-from build_paths import out_root, ttl_dir, static_dir, widoco_dir, check_chunks, SIBILS_GRAPH
+from build_paths import out_root, ttl_dir, static_dir, widoco_dir, check_chunks, sample_note, SIBILS_GRAPH
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "colls"))
 from state import CollPaths, load_cited, merge_cited  # noqa: E402
 import coll_config  # noqa: E402
@@ -192,6 +192,8 @@ class RdfBuilder:
         onto_ttl_file = "/".join([self.ttldir, "ontology.ttl"])
         stream=open(onto_ttl_file, "w")
         stream.write(self.get_ttl_prefixes())
+        note = sample_note(self.chunks)
+        if note and describe_ranges_and_domains: stream.write(f"# {note}\n\n")
         stream.write("\n".join(onto_lines))
         stream.close()
 
@@ -218,6 +220,9 @@ class RdfBuilder:
             sys.exit(1)
         with open(generated_void_ttl, encoding="utf-8") as f: void_ttl = f.read()
         void_ttl = self.use_public_endpoint_in_void(void_ttl)
+        note = sample_note(self.chunks)
+        if note:
+            void_ttl += f'\n<{SIBILS_GRAPH}> <http://www.w3.org/2000/01/rdf-schema#comment> "{note}" .\n'
         with open("/".join([self.ttldir, "void-sibils.ttl"]), "w", encoding="utf-8") as f: f.write(void_ttl)
         log_it("INFO", "BUILD_RDF", "void", "succeeded")
 
@@ -329,7 +334,7 @@ if __name__ == '__main__':
         log_it("INFO:", f"serializing SIBiLS RDF data model to: {fileout}")        
         platform = ApiPlatform(platform_key)
         builder = DataModelBuilder(platform.get_builder_sparql_service_IRI())
-        builder.retrieve_and_save_model(fileout)
+        builder.retrieve_and_save_model(fileout, sample_note(chunks))
         log_it("INFO:", f"serialized SIBiLS RDF data model to: {fileout}")
         # served by /describe/model
         builder.retrieve_and_save_describe_model(os.path.join(os.path.dirname(fileout), "describe-model.json"))

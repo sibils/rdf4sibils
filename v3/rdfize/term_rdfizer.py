@@ -98,12 +98,11 @@ class TermRdfizer():
     # - - - - - - - - - - - - - - - - - - - - 
     def get_relevant_concepts(self, cited_concepts):
     # - - - - - - - - - - - - - - - - - - - - 
+        # one set for all the cited concepts: ancestors already found aren't walked again
         relevant_concepts = set()
         for cpt_id in cited_concepts: # cited_concepts is a dictionary where key = cpt_id and value = short list of files where the concept id was cited
-            parent_concepts = set()
             citing_files = cited_concepts[cpt_id]
-            self.get_parent_concepts(cpt_id, citing_files, parent_concepts)
-            relevant_concepts.update(parent_concepts)
+            self.get_parent_concepts(cpt_id, citing_files, relevant_concepts)
         return relevant_concepts
     
 

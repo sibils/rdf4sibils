@@ -2,8 +2,9 @@
 
   download   bib, sen, ana files from FTP (resumed if partial)
   rdfize     publications streamed and assembled in memory (json_stream), rdfized with
-             PmcRdfizer / MedlineRdfizer, written to ttl.gz parts of ~SIBILS_TTL_PART_MB
-  validate   each part with serdi (Turtle syntax, exact triple count) and the date checks
+             PmcRdfizer / MedlineRdfizer, their dates checked, written to ttl.gz parts of
+             ~SIBILS_TTL_PART_MB
+  validate   each part with serdi (Turtle syntax, exact triple count)
   commit     cited concepts, pmids (pmc), then the done record; downloads deleted
 
 Live progress goes to state/running/<chunk>.json, the final record to state/done/<chunk>.json.
@@ -181,6 +182,8 @@ def run_chunk(paths, coll, chunk, sizes, run):
     from source_rdfizer import SourceRdfizer
     from pmc_rdfizer import PmcRdfizer
     from medline_rdfizer import MedlineRdfizer
+    from rdf_utils import set_blank_node_prefix
+    from validate_ttl import check_dates_in_text
 
     t_start = time.time()
     progress = Progress(paths, chunk, sum(sizes.values()))
@@ -207,6 +210,7 @@ def run_chunk(paths, coll, chunk, sizes, run):
     skip_pmids = load_pmc_pmids(run.get("pmc_pmids_file")) if coll == "medline" else array("q")
 
     writer = PartWriter(paths.ttl_prefix(chunk), ttl_header(ns), coll_config.ttl_part_bytes(), coll_config.ttl_gz_level())
+    set_blank_node_prefix(chunk)   # chunk names are unique over the collections
     cited, pmids_out = {}, []
     counts = Counter()
     stream_stats = Counter()
@@ -237,6 +241,10 @@ def run_chunk(paths, coll, chunk, sizes, run):
         if not ttl:
             counts["skipped_by_rdfizer"] += 1   # retractions, errata
             continue
+        bad, _, examples = check_dates_in_text(ttl)
+        if bad:
+            counts["bad_dates"] += bad
+            if counts["bad_dates"] <= MAX_LOGGED_ERRORS: print("DATE", pid, *examples, flush=True)
         writer.write(ttl)
         counts["publis"] += 1
         # every triple line ends with " . \n" (rdf_utils.TripleList): close enough for live speed
@@ -257,17 +265,12 @@ def run_chunk(paths, coll, chunk, sizes, run):
     # - - - validate - - -
     progress.phase("validate", parts=len(writer.parts), validated=0)
     t0 = time.time()
-    triples, syntax_errors, bad_dates = 0, [], 0
-    from validate_ttl import check_dates
+    triples, syntax_errors, bad_dates = 0, [], counts["bad_dates"]
     for i, part in enumerate(writer.parts):
         if run.get("validate", True):
             n, err = count_triples_and_check(part)
             if err: syntax_errors.append(err)
             if n is not None: triples += n
-            bad, _, examples = check_dates(part)
-            if bad:
-                bad_dates += bad
-                for e in examples: print("DATE", e, flush=True)
         progress.update(validated=i + 1)
     t_validate = time.time() - t0
     if syntax_errors or bad_dates:
