@@ -47,6 +47,10 @@ cut -f2 out/terminologies/my-current-version.txt | while read f; do [ -f out/ter
 # deleted. Output: out/chunks-3/ttl/data_<coll>_<chunk>_<part>.ttl.gz, plus the cited
 # concepts and the run state in out/chunks-3/collections/<coll>/.
 
+# optional reset if the same data has alreda been generated for the same chunks=3 run
+$python colls/colls.py medline reset chunks=3 yes
+$python colls/colls.py pmc reset chunks=3 yes
+
 # pmc, 3 chunks with 3 worker processes; "run" waits until the end (~5 min)
 
 $python colls/colls.py pmc run chunks=3 processes=3
