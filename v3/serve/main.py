@@ -713,7 +713,7 @@ async def get_rdf_downloads(request: Request):
     # print(">>> scope", scope, "version", request.app.version)
     # read HTML template
     content = htmlBuilder.get_file_content("html.templates/rdf-downloads.template.html")
-    # full build: a directory of ttl.gz files per collection; test build: a tar archive,
+    # a directory of ttl.gz files per collection; the first builds had a tar archive instead,
     # see prepare_static_pages.sh
     for coll in ["medline", "pmc"]:
         if os.path.exists(os.path.join(static_dir, "downloads", f"data_{coll}", "index.html")):

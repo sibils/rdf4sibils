@@ -121,7 +121,7 @@ cd ..
 # from your own machine, through an ssh tunnel, then the same URLs in a browser:
 #   ssh -L 8088:localhost:8088 -L 7019:localhost:7019 lin-202.swiss-prot.ch
 #   http://localhost:8088/rdf-ontology   ontology documentation (widoco)
-#   http://localhost:8088/rdf-downloads  download page, archives of this build's ttl files
+#   http://localhost:8088/rdf-downloads  download page, ttl files of this build
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
