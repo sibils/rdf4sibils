@@ -36,14 +36,14 @@ class ApiPlatform:
             },
             "test": {                
                 "base_IRI": "https://purl.expasy.org/sibils/rdf",                               # base URL for IRIs generated in sibils/c/t/o
-                "help_IRI": "http://rdfizer.lan.text-analytics.ch",                             # fastapi server URL (minus final / )
+                "help_IRI": "https://sparql.sibils.org",                                        # PROD fastapi server URL (minus final / )
                 "public_sparql_IRI": "http://rdfizer.lan.text-analytics.ch/sparql",
                 "private_sparql_IRI" : "http://localhost:8891/sparql",
                 "builder_sparql_IRI" : "http://localhost:8891/sparql"
             },
             "prod": {
                 "base_IRI": "https://purl.expasy.org/sibils/rdf",                               # base URL for IRIs generated in sibils/c/t/o
-                "help_IRI": "https://sparql.sibils.org",                                        # fastapi server URL (minus final / ) TODO: TO BE DEFINED
+                "help_IRI": "https://sparql.sibils.org",                                        # fastapi server URL (minus final / )
                 "public_sparql_IRI": "https://sparql.sibils.org/sparql",
                 "private_sparql_IRI" : "http://localhost:8891/sparql",
                 "builder_sparql_IRI" : "http://localhost:8891/sparql"
