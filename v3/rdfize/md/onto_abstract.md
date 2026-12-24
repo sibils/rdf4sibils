@@ -1,12 +1,12 @@
 SIBiLS (Swiss Institute of Bioinformatics Literature Services) is a resource that enables personalized retrieval of biomedical literature through REST APIs, utilizing semantically enriched content to support curation workflows. 
-A subset of the SIBiLS content is represented as RDF and made available via a SPARQL endpoint. 
+The publications of SIBiLS are represented as RDF and made available via a SPARQL endpoint. 
 The OWL SIBiLS ontology serves as the semantic model for the diverse information contained within the SIBiLS RDF.
 
 The SIBiLS RDF includes a collection of full-text publications from PubMed Central as well as a collection of MedLine records, all semantically enriched with annotations.
 
 Publications in the RDF are annotated to identify and localize biological concepts both within the full text and metadata. These concepts are extracted from a curated set of terminologies and ontologies relevant to the biological domain. The terminologies, ontologies, their concepts, and some of their semantic relationships are also represented in the RDF, enabling powerful and precise SPARQL queries.
 
-The subset of scientific publications included in SIBiLS RDF is the union of those cited in other curated [SIB](https://www.sib.swiss/) resources such as [UniProtKB](https://www.uniprot.org/), [Rhea](https://www.rhea-db.org/), [SwissLipids](https://www.swisslipids.org/), and [Cellosaurus](https://www.cellosaurus.org/). When the full text of a publication is freely available from [PubMed Central](https://pmc.ncbi.nlm.nih.gov/), it is included; otherwise, only the [MedLine](https://www.nlm.nih.gov/medline/medline_home.html) record is used.
+SIBiLS RDF covers the whole PubMed Central and MedLine collections of SIBiLS. When the full text of a publication is available in the [PubMed Central](https://pmc.ncbi.nlm.nih.gov/) collection, it is included; otherwise, only the [MedLine](https://www.nlm.nih.gov/medline/medline_home.html) record is used. Retraction notices and errata are left out.
 
 Each publication’s RDF representation contains metadata (including publication year, title, abstract, journal, and identifiers), as well as a hierarchical structure of the publication’s content. This structure is broken down into sections and subsections, which include paragraphs, tables, and figures, and further into leaf components such as titles, sentences, and list items where the actual textual content is found.
 

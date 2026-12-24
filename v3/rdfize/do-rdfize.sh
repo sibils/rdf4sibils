@@ -180,6 +180,9 @@ else
   $qlever publish $qopt
 fi
 
+echo "$(date) - Writing the release information shown by /release-info"
+$python release_info.py --chunks=$chunks
+
 if has_option nodocs; then
   echo "$(date) - Skipping widoco and static pages"
 else

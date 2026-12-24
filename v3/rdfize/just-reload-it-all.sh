@@ -38,5 +38,6 @@ $python ../qlever/qlever_service.py index final --chunks=$chunks
 
 echo "$(date) - Publishing the new index on the public server"
 $python ../qlever/qlever_service.py publish --chunks=$chunks
+$python release_info.py --chunks=$chunks
 
 echo "$(date) - end"

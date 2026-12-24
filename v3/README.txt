@@ -63,6 +63,8 @@ Widoco (./widoco/doit-sibils.sh) reads ontology.ttl, citing-sources.ttl and term
 of the build's ttl directory and works in <out>/widoco; the jar is SIBILS_WIDOCO_JAR (default
 ../../sibils-widoco/widoco.jar). ./serve/prepare_static_pages.sh then puts its output and the
 downloads in the build's static directory: ./serve/static for a full build.
+./rdfize/release_info.py writes release-info.json there, shown by /release-info: date of the index
+(also used as version), publications and triples of the build.
 
 ./rdfize/do-rdfize.sh prod
 

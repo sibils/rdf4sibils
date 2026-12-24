@@ -258,6 +258,18 @@ async def startup_event():
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+def read_release_info():
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    # written by the build (../rdfize/release_info.py), read on each request to follow it
+    info = {"version": "(undefined)", "updated": "(undefined)", "nb-publications": "(undefined)"}
+    try:
+        with open(os.path.join(static_dir, "release-info.json")) as f: info.update(json.load(f))
+    except (OSError, ValueError) as e:
+        log_it("WARNING:", "no release information", e)
+    return info
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # see also https://github.com/tiangolo/fastapi/issues/50
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 @app.get("/release-info", 
@@ -285,36 +297,27 @@ async def get_release_info(
     if format is None or format == "html": format = "json"
     #print("format", format)
 
-    release_info = { "version": "1.0", "updated": "2025-08-13", "nb-publications": "(undefined)"}
+    release_info = read_release_info()
     # build and return response in appropriate format
     if format == "tsv":
-        data = "version\tupdated\tnb-publications\n"
-        data += release_info.get("version") + "\t"
-        data += release_info.get("updated") + "\t"
-        data += release_info.get("nb-publications") + "\n"
-        log_it("INFO:", "Processed" , request.url, "format", format, duration_since=t0)
-        return responses.Response(content=data, media_type="text/tab-separated-values")
+        data = "\t".join(release_info.keys()) + "\n" + "\t".join(release_info.values()) + "\n"
+        media_type = "text/tab-separated-values"
     elif format == 'txt':
-        data  = "version: " +release_info.get("version") + "; "
-        data += "updated: " +release_info.get("updated") + "; "
-        data += "nb-publications: " +release_info.get("nb-publications") + "\n"
-        log_it("INFO:", "Processed" , request.url, "format", format, duration_since=t0)
-        return responses.Response(content=data,media_type="text/plain")
+        data = "; ".join(f"{k}: {v}" for k, v in release_info.items()) + "\n"
+        media_type = "text/plain"
     elif format == 'json':
         obj = {"SIBiLS-RDF": {"header": {"release": release_info}}}
         data = json.dumps(obj, sort_keys=True, indent=2)
-        log_it("INFO:", "Processed" , request.url, "format", format, duration_since=t0)
-        return responses.Response(content=data,media_type="application/json")
+        media_type = "application/json"
     elif format == "xml":
         root_el = etree.Element("SIBiLS-RDF")
         head_el = etree.SubElement(root_el, "header")
         rel_el = etree.SubElement(head_el, "release")
-        rel_el.attrib["version"] = release_info.get("version")
-        rel_el.attrib["updated"] = release_info.get("updated")
-        rel_el.attrib["nb-publications"] = release_info.get("nb-publications")
+        for k, v in release_info.items(): rel_el.attrib[k] = v
         data = etree.tostring(root_el, encoding="utf-8", pretty_print=True)
-        log_it("INFO:", "Processed" , request.url, "format", format, duration_since=t0)
-        return responses.Response(content=data, media_type="application/xml")
+        media_type = "application/xml"
+    log_it("INFO:", "Processed" , request.url, "format", format, duration_since=t0)
+    return responses.Response(content=data, media_type=media_type)
 
 
 # some useful links:

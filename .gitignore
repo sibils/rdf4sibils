@@ -25,6 +25,7 @@ v2/data_analysis
 v3/out/
 v3/serve/static/downloads
 v3/serve/static/sparql
+v3/serve/static/release-info.json
 v3/serve/fastapi.static
 v3/data_analysis
 
