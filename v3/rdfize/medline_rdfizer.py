@@ -87,7 +87,7 @@ class MedlineRdfizer(PubliRdfizer):
             if article_type.startswith("Research Support"):     return ns.fabio.Expression              # Expression
 
         publi_id = self.get_publi_id()
-        print(f"ERROR, unexpected article_type in publication with id={publi_id}, using default Expression class:", article_type)
+        print(f"ERROR, unexpected article_type in publication with id={publi_id}, using default Expression class:", ", ".join(publication_types) or "(none)")
         return ns.fabio.Expression
 
 
