@@ -1,3 +1,5 @@
+from datetime import date
+
 from namespace_registry import NamespaceRegistry
 from ApiCommon import log_it
 from termi_extra import TermiExtraRegistry, TermiExtra
@@ -17,9 +19,26 @@ class PubliRdfizer:
     def date_to_yyyy_mm_dd(self, dd_mm_yyyy):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
         # SIBiLS now sends ISO dates: swapping those would turn 2022-04-04 into 04-04-2022
-        d,m,y = dd_mm_yyyy.split("-")
-        if len(d) == 4: return dd_mm_yyyy
-        return y + "-" + m + "-" + d
+        # some have an extra zero, 02017-12-22: it is removed. None if it still isn't a date,
+        # an invalid one makes the whole chunk fail
+        parts = [p.lstrip("0") for p in str(dd_mm_yyyy).strip().split("-")]
+        if len(parts) == 3:
+            y, m, d = parts if len(parts[0]) == 4 else reversed(parts)
+            iso = y + "-" + m.zfill(2) + "-" + d.zfill(2)
+            try:
+                if len(y) == 4 and date.fromisoformat(iso): return iso
+            except ValueError:
+                pass
+        print(f"WARNING, ignoring invalid date: {dd_mm_yyyy}", flush=True)
+        return None
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    def clean_year(self, year):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        # 02017 is 2017, anything else is kept as it is
+        y = str(year)
+        return y.lstrip("0") if len(y) > 4 and y.isdigit() and len(y.lstrip("0")) == 4 else year
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

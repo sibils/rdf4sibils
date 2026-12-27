@@ -205,11 +205,12 @@ class PmcRdfizer(PubliRdfizer):
 
         pubyear = publi_doc.get("pubyear")
         if pubyear:
-            triples.append(publi_uri, ns.fabio.hasPublicationYear, ns.xsd.string(pubyear))
+            triples.append(publi_uri, ns.fabio.hasPublicationYear, ns.xsd.string(self.clean_year(pubyear)))
 
         pubdate = publi_doc.get("publication_date")
+        if pubdate: pubdate = self.date_to_yyyy_mm_dd(pubdate)
         if pubdate:
-            triples.append(publi_uri, ns.prism.publicationDate, ns.xsd.date(self.date_to_yyyy_mm_dd(pubdate)))
+            triples.append(publi_uri, ns.prism.publicationDate, ns.xsd.date(pubdate))
 
         keywords = publi_doc.get("keywords")
         if keywords is not None and isinstance(keywords,list):
