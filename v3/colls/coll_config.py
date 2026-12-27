@@ -7,6 +7,8 @@
   SIBILS_FTP_<COLL>_ANA
   SIBILS_COLL_PROCESSES      default number of worker processes, each handles one chunk at a time
                              (one per CPU when unset, see ../rdfize/resources.py)
+  SIBILS_COLL_TIMEOUT        a worker without any progress for this number of seconds is killed and its chunk
+                             tried again once (default 1800)
   SIBILS_TTL_PART_MB         a chunk's ttl is split into ttl.gz parts of about this size (default 500)
   SIBILS_TTL_GZ_LEVEL        gzip level of the ttl parts (default 3; on pmc ttl, 6 and 9 make files 11% smaller
                              but compress 2.7x and 6x slower)
@@ -49,6 +51,10 @@ def ftp_dirs(coll):
 
 def default_processes():
     return int(resources.setting("SIBILS_COLL_PROCESSES"))
+
+
+def worker_timeout():
+    return float(os.getenv("SIBILS_COLL_TIMEOUT", "1800"))
 
 
 def ttl_part_bytes():

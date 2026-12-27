@@ -95,6 +95,8 @@ ttl.gz parts of ~SIBILS_TTL_PART_MB validated with serdi, then a done record. Bl
 named <chunk>_<number>: unique over all the files, and the same from one run to the next. The
 number is padded with zeros, which makes the QLever index smaller. A stopped or
 crashed run resumes where it was: done chunks are skipped, failed and unfinished ones redone.
+A chunk whose worker is killed, or makes no progress for SIBILS_COLL_TIMEOUT seconds (default
+1800), is tried again once, then counted as failed.
   ./colls/colls.py pmc start processes=7        in the background
   ./colls/colls.py pmc status [watch]           %, speed (publis/s, triples/s), memory, ETA
   ./colls/colls.py pmc stop [now]               after the chunks in progress, or at once

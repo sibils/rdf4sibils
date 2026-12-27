@@ -239,12 +239,13 @@ def supervise(coll, opts):
     log(f"supervisor of {coll}: {len(todo)} chunks to do with {run['processes']} processes; "
         f"cited concepts cover {len(included)} chunks")
 
-    # each chunk in a fresh process: memory is given back after every chunk
-    # workers are forked from this process: they must not inherit its SIGTERM handler,
-    # or pool.terminate() (stop now) wouldn't kill them
-    pool = multiprocessing.get_context("fork").Pool(run["processes"], initializer=worker_init, maxtasksperchild=1)
-    inflight = {}
-    failed = 0
+    # each chunk in a fresh process: memory is given back after every chunk. No multiprocessing.Pool:
+    # its threads can hold a lock at the moment of a fork, which freezes the new worker, and it
+    # waits forever for the result of a frozen or killed worker. This process has a single thread.
+    fork = multiprocessing.get_context("fork")
+    timeout = coll_config.worker_timeout()
+    inflight = {}   # chunk: (process, start time)
+    lost = set()    # chunks whose worker was killed or frozen, tried again once
     last_save = time.time()
     stopping = False
     try:
@@ -255,20 +256,24 @@ def supervise(coll, opts):
                 if (open(paths.stop).read().strip() == "now"): stop_now["flag"] = True
             if stop_now["flag"]:
                 log(f"stop now: killing {len(inflight)} chunk(s) in progress, they will be redone on resume")
-                pool.terminate()
-                inflight.clear()
-                break
+                break   # they are killed below
             while todo and not stopping and len(inflight) < run["processes"]:
                 chunk = todo.pop(0)
-                inflight[chunk] = pool.apply_async(process_chunk, (coll, chunk, selected[chunk], run))
-            for chunk, res in list(inflight.items()):
-                if not res.ready(): continue
+                worker = fork.Process(target=run_worker, args=(process_chunk, coll, chunk, selected[chunk], run), daemon=True)
+                started = time.time()
+                worker.start()
+                inflight[chunk] = (worker, started)
+            for chunk, (worker, started) in list(inflight.items()):
+                problem = ""
+                if worker.is_alive():
+                    silence = time.time() - last_sign_of_life(paths, chunk, started)
+                    if silence < timeout: continue
+                    problem = f"worker frozen, no progress for {round(silence)} s"
+                    worker.kill()
+                worker.join()
                 del inflight[chunk]
-                try:
-                    _, status, msg = res.get()
-                except Exception as e:
-                    status, msg = "failed", repr(e)
-                if status == "done":
+                # the worker writes the outcome: a done or a failed record
+                if os.path.exists(paths.chunk_done(chunk)):
                     part = read_json(paths.chunk_cited(chunk))
                     if part is not None and chunk not in included:
                         merge_cited(cited, part)
@@ -276,9 +281,20 @@ def supervise(coll, opts):
                     rec = read_json(paths.chunk_done(chunk)) or {}
                     log(f"done {chunk}: {rec.get('publis')} publis, {rec.get('triples')} triples, "
                         f"{rec.get('seconds')} s, {rec.get('publis_per_s')} publis/s, peak {rec.get('peak_rss_mb')} MB")
+                    continue
+                record = read_json(paths.chunk_failed(chunk))
+                if not problem and record and record.get("time", 0) >= started:
+                    log(f"FAILED {chunk}: {record.get('error')}")
+                    continue
+                problem = problem or f"worker ended without a result, exit code {worker.exitcode}"
+                clean_killed_chunk(paths, chunk)
+                if chunk not in lost and not stopping:
+                    lost.add(chunk)
+                    todo.append(chunk)
+                    log(f"WARNING, {chunk}: {problem}, it will be tried again")
                 else:
-                    failed += 1
-                    log(f"FAILED {chunk}: {msg}")
+                    write_json(paths.chunk_failed(chunk), {"chunk": chunk, "time": time.time(), "error": problem})
+                    log(f"FAILED {chunk}: {problem}")
             if time.time() - last_save > SAVE_CITED_EVERY:
                 save_cited(paths, cited, included)
                 last_save = time.time()
@@ -286,9 +302,8 @@ def supervise(coll, opts):
             if stopping and not inflight: break
             time.sleep(1)
     finally:
-        if stop_now["flag"]: pool.terminate()
-        else: pool.close()
-        pool.join()
+        for worker, _ in inflight.values(): worker.kill()
+        for worker, _ in inflight.values(): worker.join()
         for f in os.listdir(paths.running): os.remove(f"{paths.running}/{f}")
         # parts of killed chunks (a chunk deletes its own leftovers anyway when it is redone)
         for f in glob.glob(f"{paths.ttl}/data_{coll}_*.tmp"): os.remove(f)
@@ -303,8 +318,21 @@ def supervise(coll, opts):
         log(f"supervisor ends: {run['state']}, {len(remaining)} chunk(s) not done, {run['failed']} failed")
 
 
-def worker_init():
+def run_worker(process_chunk, coll, chunk, sizes, run):
+    # forked from the supervisor: its SIGTERM handler isn't for the workers
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    process_chunk(coll, chunk, sizes, run)
+
+
+def last_sign_of_life(paths, chunk, started):
+    # the worker updates its running file all along
+    try: return max(started, os.path.getmtime(paths.chunk_running(chunk)))
+    except OSError: return started
+
+
+def clean_killed_chunk(paths, chunk):
+    for f in [paths.chunk_running(chunk), *glob.glob(f"{paths.ttl_prefix(chunk)}*.tmp")]:
+        if os.path.exists(f): os.remove(f)
 
 
 def cmd_stop(coll, opts):
