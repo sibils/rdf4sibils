@@ -91,19 +91,11 @@ def disk_usage(index_dir):
 
 
 class Chunks:
-    """Chunks read by QLever: each input stream is a zcat over the files of groups/gNN.txt, in order,
-    so the file it has open tells how far it is."""
+    """Chunks read by QLever: its input streams write the files they have read in streams/done.txt."""
 
     def __init__(self, index_dir, out_dir):
-        self.groups = [[os.path.basename(l.strip()) for l in open(g) if l.strip()]
-                       for g in sorted(glob.glob(f"{index_dir}/groups/g*.txt"))]
-        self.where = {f: (g, i) for g, files in enumerate(self.groups) for i, f in enumerate(files)}
-        self.done = [0] * len(self.groups)
-        self.started = set()
-        self.files = {}   # chunk: number of files
-        for f in self.where:
-            m = DATA_FILE.fullmatch(f)
-            if m: self.files[m.group(1, 2)] = self.files.get(m.group(1, 2), 0) + 1
+        self.done = f"{index_dir}/streams/done.txt"
+        self.files = self.count(f"{index_dir}/streams/files.txt")   # chunk: number of files
         self.total = len(self.files)
         self.triples = 0
         for coll, chunk in self.files:
@@ -111,28 +103,21 @@ class Chunks:
                 with open(f"{out_dir}/collections/{coll}/state/done/{chunk}.json") as r: self.triples += json.load(r)["triples"]
             except (OSError, ValueError, KeyError): pass
 
+    @staticmethod
+    def count(path):
+        files = {}
+        try:
+            with open(path) as f:
+                for line in f:
+                    m = DATA_FILE.fullmatch(os.path.basename(line.strip()))
+                    if m: files[m.group(1, 2)] = files.get(m.group(1, 2), 0) + 1
+        except OSError: pass
+        return files
+
     def read(self, reading):
         if not reading: return self.total
-        seen = {}
-        for fd in glob.glob("/proc/[0-9]*/fd/*"):
-            try: target = os.readlink(fd)
-            except OSError: continue
-            if "/input/" not in target: continue
-            at = self.where.get(os.path.basename(target))
-            if at: seen[at[0]] = max(at[1], seen.get(at[0], 0))
-        for g in range(len(self.groups)):
-            if g in seen:
-                self.started.add(g)
-                self.done[g] = max(self.done[g], seen[g])
-            # its zcat is over: everything was read (not if it was never seen, it may not have started)
-            elif g in self.started: self.done[g] = len(self.groups[g])
-        if not self.started: return None
-        left = dict(self.files)
-        for g, n in enumerate(self.done):
-            for f in self.groups[g][:n]:
-                m = DATA_FILE.fullmatch(f)
-                if m: left[m.group(1, 2)] -= 1
-        return sum(1 for n in left.values() if n == 0)
+        done = self.count(self.done)
+        return sum(1 for chunk, n in self.files.items() if done.get(chunk, 0) >= n)
 
 
 def record(root, tsv, every, pattern):

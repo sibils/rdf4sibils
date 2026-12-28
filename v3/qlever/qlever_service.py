@@ -39,7 +39,7 @@ Other settings, all optional, usually set in ../config/<hostname>.config:
                                filesystem as the ttl files, which are hard linked into it
   SIBILS_QLEVER_DISK_PER_TRIPLE  bytes of free disk required per triple before an index build (45)
 """
-import argparse, glob, json, os, re, secrets, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, collections, glob, json, os, re, secrets, shutil, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 RDFIZE_DIR = os.path.join(THIS_DIR, "..", "rdfize")
@@ -117,17 +117,37 @@ def access_token(root):
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# input streams: one sequential stream for the plain ttl files, and the gz files
-# split into groups of similar size, one stream each. The parallel parser can't be
+# input streams: one for the plain ttl files, and several for the gz files, which take
+# them one by one from a shared list, see read_stream.sh. The parallel parser can't be
 # used: the files repeat their @prefix lines and hold multi-line literals.
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-def size_groups(files, k):
-    groups = [[0, []] for _ in range(k)]
-    for f in sorted(files, key=os.path.getsize, reverse=True):
-        g = min(groups, key=lambda x: x[0])
-        g[0] += os.path.getsize(f)
-        g[1].append(f)
-    return [sorted(g[1]) for g in groups if g[1]]
+def write_streams(index_dir, gz):
+    """Writes the list of the gz files; returns the command of each stream."""
+    if not gz: return []
+    os.makedirs(f"{index_dir}/streams")
+    shutil.copyfile(os.path.join(THIS_DIR, "read_stream.sh"), f"{index_dir}/streams/read_stream.sh")
+    # largest first: the streams then end at about the same time
+    names = [os.path.basename(f) for f in sorted(gz, key=lambda f: (-os.path.getsize(f), f))]
+    with open(f"{index_dir}/streams/files.txt", "w") as f: f.write("".join(f"input/{n}\n" for n in names))
+    with open(f"{index_dir}/streams/next", "w") as f: f.write("1\n")
+    return ["bash streams/read_stream.sh"] * min(int(resources.setting("SIBILS_QLEVER_STREAMS")), len(gz))
+
+
+def stream_problems(index_dir, completed):
+    """What the streams failed to read; once the build is completed, every file must have been read
+    once, to its end."""
+    def lines(name):
+        try:
+            with open(f"{index_dir}/streams/{name}") as f: return f.read().splitlines()
+        except FileNotFoundError: return []
+    problems = lines("failed.txt")
+    if not completed: return problems
+    files, done = lines("files.txt"), collections.Counter(lines("done.txt"))
+    missing = [f for f in files if done[f] == 0]
+    again = [f for f, n in done.items() if n > 1]
+    if missing: problems.append(f"{len(missing)} of {len(files)} files not read to their end: " + ", ".join(missing[:5]))
+    if again: problems.append(f"{len(again)} files read more than once: " + ", ".join(again[:5]))
+    return problems
 
 
 def link_or_copy(src, dst, copy=True):
@@ -250,12 +270,8 @@ def multi_input_json(index_dir, plain, gz):
     if plain:
         entries.append({"cmd": "cat " + " ".join(f"input/{os.path.basename(f)}" for f in plain),
                         "format": "ttl", "graph": SIBILS_GRAPH, "parallel": "false"})
-    os.makedirs(f"{index_dir}/groups", exist_ok=True)
-    for i, group in enumerate(size_groups(gz, min(int(resources.setting("SIBILS_QLEVER_STREAMS")), len(gz)))):
-        with open(f"{index_dir}/groups/g{i:02d}.txt", "w") as f:
-            f.write("".join(f"input/{os.path.basename(x)}\n" for x in group))
-        entries.append({"cmd": f"xargs zcat < groups/g{i:02d}.txt",
-                        "format": "ttl", "graph": SIBILS_GRAPH, "parallel": "false"})
+    for cmd in write_streams(index_dir, gz):
+        entries.append({"cmd": cmd, "format": "ttl", "graph": SIBILS_GRAPH, "parallel": "false"})
     return ", ".join(json.dumps(e) for e in entries)
 
 
@@ -360,7 +376,11 @@ def cmd_index(stage, chunks, sample=0, force=False):
     logfile = f"{index_dir}/{NAME}.index-log.txt"
     # qlever-index can exit 0 after a failed build, so the log decides
     ok = os.path.exists(logfile) and "Index build completed" in open(logfile, errors="replace").read()
-    if rc != 0 or not ok:
+    problems = stream_problems(index_dir, ok)
+    for p in problems: log("ERROR, input streams:", p)
+    if rc != 0 or not ok or problems:
+        # an index without all the data must not be taken for a finished one, see is_index()
+        if os.path.exists(f"{index_dir}/{NAME}.meta-data.json"): os.remove(f"{index_dir}/{NAME}.meta-data.json")
         die(f"index build failed (rc={rc}), see {logfile}")
     # the input links are only needed while indexing
     shutil.rmtree(f"{index_dir}/input")
