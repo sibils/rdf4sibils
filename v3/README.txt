@@ -116,7 +116,7 @@ Settings: SIBILS_QLEVER_* in ./config/<hostname>.config, documented in the scrip
 and timeouts are sized from the host when unset, separately for the index build and for each server:
 ./rdfize/resources.py prints and documents them.
 - build server: port 7020, long timeout, only up during do-rdfize.sh
-- public server: port 7019, 300 s timeout, behind nginx (./nginx/nginx-rdf4sibils-qlever.conf)
+- public server: port 7019, 300 s timeout (30 min on rdfizer, see config/rdfizer.config), behind nginx (./nginx/nginx-rdf4sibils-qlever.conf)
 - indexes in ./out/qlever (or SIBILS_QLEVER_DIR): stage1, final.new, final, final.old.
   publish swaps final.new in, rollback swaps final.old back.
 - the access token is SIBILS_QLEVER_ACCESS_TOKEN, or generated in ./out/qlever/access-token
