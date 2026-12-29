@@ -47,9 +47,8 @@ ID: 104
 LB: Count of concept annotations by terminology
 KW: concept,terminology,annotation
 ## ------------------------------------------------------
-SELECT ?scheme (count(?concept) as ?concept_count) (count(distinct ?concept) as ?distinct_concept_count) WHERE {
-  ?annot a sibilo:NexAnnotation .
-  ?annot oa:hasBody ?concept .
+SELECT ?scheme (sum(?annot_count) as ?concept_count) (count(?concept) as ?distinct_concept_count) WHERE {
+  { SELECT ?concept (count(?annot) as ?annot_count) WHERE { ?annot oa:hasBody ?concept . } group by ?concept }
   ?concept skos:inScheme ?scheme .
 }
 group by ?scheme
@@ -58,21 +57,25 @@ order by desc(?concept_count)
 
 ## ------------------------------------------------------
 ID: 105
-LB: Sentences of publications cited by Cellosaurus annotated with a cell line plus some doubling time info
+LB: Sentences of publications cited by Cellosaurus annotated with the HeLa cell line plus some doubling time info
 KW: publication,sentence,annotation,source
 ## ------------------------------------------------------
+## without the cell line, too many texts have to be read from the disk: over 5 minutes on the full index
+## the bind keeps QLever from filtering all the texts of the index first
 select ?publi_lnk ?cl_ac ?cl_id ?textual_content where {
-  ?publi dcterms:isReferencedBy sibils:Cellosaurus .
-  ?publi sibilo:seeAlsoAnnotated ?publi_lnk .
-  ?publi sibilo:hasAnnotation ?annot .
+  values ?concept { sibilc:CVCL_0030 }
+  { select ?publi ?annot where {
+      ?publi dcterms:isReferencedBy sibils:Cellosaurus .
+      ?publi sibilo:hasAnnotation ?annot .
+  } }
   ?annot oa:hasBody ?concept .
-  ?concept skos:inScheme sibilt:CVCL ; skos:prefLabel ?cl_id ; skos:notation ?cl_ac .
+  ?concept skos:prefLabel ?cl_id ; skos:notation ?cl_ac .
   ?annot oa:hasTarget / oa:hasSource ?publi_part .
-  ?publi_part cnt:chars ?textual_content ; sibilo:ordinal ?ordinal  .
-  filter(contains(lcase(?textual_content), 'doubling time'))
+  ?publi_part cnt:chars ?textual_content ; sibilo:ordinal ?ordinal .
+  ?publi sibilo:seeAlsoAnnotated ?publi_lnk .
+  bind(lcase(?textual_content) as ?lower_text)
+  filter(contains(?lower_text, 'doubling time'))
 }
-order by ?publi ?ordinal ?cl_ac 
+order by ?publi ?ordinal ?cl_ac
 limit 10000
-
-
 
