@@ -104,7 +104,7 @@ A chunk whose worker is killed, or makes no progress for SIBILS_COLL_TIMEOUT sec
   ./colls/colls.py pmc reset                    deletes the run and its ttl files
 Run pmc before medline: medline skips the publications found in pmc.
 Cited concepts are kept per chunk and merged in collections/<coll>/cited_concepts.json.gz,
-which BUILD_RDF terminology reads. Files: see ./colls/state.py. Settings: ./colls/coll_config.py
+which BUILD_RDF terminology reads; it stops if those of a done chunk are lost. Files: see ./colls/state.py. Settings: ./colls/coll_config.py
 and ./config/<hostname>.config. Baseline only: r1/updates and deletions are not handled yet.
 
 # QLever
@@ -124,16 +124,30 @@ and timeouts are sized from the host when unset, separately for the index build 
   start if they're too low (--force to start anyway). index-status shows its progress.
 - a full build pauses the public server of the same host while it indexes, and starts it again
 
-Two-stage build: the ontology's domains and ranges, the data model and VoID are
-computed from the data, so a sample of it is indexed first (stage1): sample=S chunks of each
-collection, spread over the collection, with all the terminologies. ontology.ttl and
-queries.ttl are then added to the build server with a SPARQL update, because the data
-model and VoID need them, and the final index is built from all the files: the full data is
-indexed only once. When the sample isn't the whole data, ontology.ttl, datamodel.json and
-void-sibils.ttl say that their counts come from a sample. A class or property absent from the
-sample is missing in them.
+Data model: datamodel.json (concept hopper page), describe-model.json (/describe/model) and the
+ontology's domains and ranges come from counts made during the rdfization, on all the triples,
+without any query (./rdfize/model_counts.py). Each chunk has its counts in
+collections/<coll>/model/<chunk>.json.gz, checked against the number of triples of its ttl files.
+They are merged at the ontology step in <out>/model_counts.json.gz.
+- To see the data model at any time, even during the rdfization (from ./rdfize):
+    python rdfbuilder.py --platform=prod MODEL
+  It writes both json files in <out>; "counts_from" tells how many chunks they cover, and
+  "complete" is false until all of them are done and the terminologies rdfized.
+- They go to the static directory only once complete, just after the new index is published:
+    python rdfbuilder.py --platform=prod PUBLISH_MODEL
+- If the counts of a done chunk are lost, these steps stop and name the chunk to redo. Collections
+  rdfized before these counts existed still use the queries on the stage1 sample.
+- A triple repeated within a publication is counted once, as in QLever; one repeated in two
+  publications would be counted twice.
 
-Exact counts (optional): ./rdfize/exact_counts.py [--chunks N] [--void], or the exactcounts
+Two-stage build: VoID is computed with queries, so a sample of the data is indexed first (stage1):
+sample=S chunks of each collection, spread over the collection, with all the terminologies.
+ontology.ttl and queries.ttl are then added to the build server with a SPARQL update, because VoID
+needs them, and the final index is built from all the files: the full data is indexed only once.
+When the sample isn't the whole data, void-sibils.ttl says that its counts come from a sample. A
+class or property absent from the sample is missing in it.
+
+Exact counts with queries (optional, to check the counts above): ./rdfize/exact_counts.py [--chunks N] [--void], or the exactcounts
 option, runs the data model queries on the full index, from the cheapest to the most expensive.
 It reports which ones fail, their time and memory, and the classes and properties that the
 sample missed. Results in <out>/exact-counts; the published files aren't changed. The public
@@ -143,7 +157,7 @@ Differences with Virtuoso (v2):
 - QLever only returns Turtle and N-Triples for CONSTRUCT/DESCRIBE: /describe converts to
   JSON-LD and RDF/XML with rdflib, but direct /sparql users lose those two formats
 - /describe .html is rendered by FastAPI (Virtuoso's x-nice-microdata is gone)
-- /describe/model is precomputed at build time (describe-model.json in the static directory)
+- /describe/model is computed at build time (describe-model.json in the static directory)
 - queries must declare their prefixes, QLever has no built-in ones
 - QLever reports xsd:integer values as xsd:int (mapped back in datamodel.json)
 - all literals are written on one line (newlines escaped), as Turtle requires for "..."

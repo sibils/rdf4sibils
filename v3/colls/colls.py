@@ -12,7 +12,8 @@ commands
             when every chunk is done
   stop      stop after the chunks being processed ("stop now": kill them, they are redone on resume)
   status    progress, speed, memory, ETA, running and failed chunks ("status watch": refresh every 10 s)
-  reset     delete everything of the collection run: state, downloads, cited concepts, ttl files
+  reset     delete everything of the collection run: state, downloads, cited concepts,
+            model counts, ttl files
 
 options (key=value or flags)
   chunks=N               only the first N chunks, as if they were the whole collection; output in
@@ -162,6 +163,7 @@ def prepare_run(coll, opts, resume):
         if os.path.exists(paths.cited_all): os.remove(paths.cited_all)
         shutil.rmtree(paths.cited, ignore_errors=True)
         os.makedirs(paths.cited, exist_ok=True)
+        write_json(paths.cited_reset, paths.done_chunks())
         log("cited concepts reset")
     if os.path.exists(paths.stop): os.remove(paths.stop)
     done = set(paths.done_chunks())

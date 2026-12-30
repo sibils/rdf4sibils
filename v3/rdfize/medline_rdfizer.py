@@ -365,5 +365,6 @@ class MedlineRdfizer(PubliRdfizer):
 
         # add publi annotations
         triples.extend(self.get_triples_for_publi_annotations())
+        self.triples = triples
 
         return("".join(triples.lines))

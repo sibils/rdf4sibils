@@ -5,7 +5,7 @@
              PmcRdfizer / MedlineRdfizer, their dates checked, written to ttl.gz parts of
              ~SIBILS_TTL_PART_MB
   validate   each part with serdi (Turtle syntax, exact triple count)
-  commit     cited concepts, pmids (pmc), then the done record; downloads deleted
+  commit     cited concepts, data model counts, pmids (pmc), then the done record; downloads deleted
 
 Live progress goes to state/running/<chunk>.json, the final record to state/done/<chunk>.json.
 Nothing of a chunk counts until its done record exists: a chunk that fails or is killed is
@@ -183,6 +183,7 @@ def run_chunk(paths, coll, chunk, sizes, run):
     from pmc_rdfizer import PmcRdfizer
     from medline_rdfizer import MedlineRdfizer
     from rdf_utils import set_blank_node_prefix
+    from model_counts import ModelCounter
     from validate_ttl import check_dates_in_text
 
     t_start = time.time()
@@ -212,6 +213,7 @@ def run_chunk(paths, coll, chunk, sizes, run):
     writer = PartWriter(paths.ttl_prefix(chunk), ttl_header(ns), coll_config.ttl_part_bytes(), coll_config.ttl_gz_level())
     set_blank_node_prefix(chunk)   # chunk names are unique over the collections
     cited, pmids_out = {}, []
+    model = ModelCounter()
     counts = Counter()
     stream_stats = Counter()
     progress.phase("rdfize", publis=0, triples=0, bib_fraction=0.0)
@@ -232,7 +234,8 @@ def run_chunk(paths, coll, chunk, sizes, run):
             except ValueError:
                 pass
         try:
-            ttl = rdfizer_class(ns, src_rdfizer, publi).get_ttl_for_publi()
+            rdfizer = rdfizer_class(ns, src_rdfizer, publi)
+            ttl = rdfizer.get_ttl_for_publi()
         except Exception as e:
             counts["errors"] += 1
             if counts["errors"] <= MAX_LOGGED_ERRORS:
@@ -246,6 +249,7 @@ def run_chunk(paths, coll, chunk, sizes, run):
             counts["bad_dates"] += bad
             if counts["bad_dates"] <= MAX_LOGGED_ERRORS: print("DATE", pid, *examples, flush=True)
         writer.write(ttl)
+        model.add(rdfizer.triples)
         counts["publis"] += 1
         # every triple line ends with " . \n" (rdf_utils.TripleList): close enough for live speed
         counts["triples_est"] += ttl.count(" . \n")
@@ -276,11 +280,15 @@ def run_chunk(paths, coll, chunk, sizes, run):
     if syntax_errors or bad_dates:
         raise ValueError(f"invalid ttl: {len(syntax_errors)} syntax error(s), {bad_dates} invalid date(s): "
                          + "; ".join(syntax_errors)[:2000])
-    if not run.get("validate", True) or not shutil.which("serdi"): triples = counts["triples_est"]
+    if not run.get("validate", True) or not shutil.which("serdi"):
+        triples = counts["triples_est"]
+    elif model.triples != triples:
+        raise ValueError(f"the data model counts have {model.triples} triples, the ttl files {triples}")
 
     # - - - commit - - -
     progress.phase("commit")
     write_json(paths.chunk_cited(chunk), cited, gz=True)
+    write_json(paths.chunk_model(chunk), model.as_json(chunk), gz=True)
     if coll == "pmc":
         tmp = paths.chunk_pmids(chunk) + ".tmp"
         with open(tmp, "w") as f: f.write("\n".join(pmids_out) + ("\n" if pmids_out else ""))
@@ -295,6 +303,7 @@ def run_chunk(paths, coll, chunk, sizes, run):
         "download_bytes": sum(sizes.values()),
         "read": counts["read"], "publis": counts["publis"], "triples": triples,
         "triples_exact": bool(run.get("validate", True) and shutil.which("serdi")),
+        "repeated_triples": model.repeated,
         "skipped_in_pmc": counts["skipped_in_pmc"], "skipped_by_rdfizer": counts["skipped_by_rdfizer"],
         "skipped_no_id": counts["skipped_no_id"], "errors": counts["errors"],
         "missing_sen": stream_stats["missing_sen"], "missing_ana": stream_stats["missing_ana"],

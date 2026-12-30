@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Tries the counts of the data model on the full index, and reports what works and how long it takes.
 
-The published data model and VoID are computed on a sample of the chunks (stage1), because
-these queries may need more memory or time than available on the whole data. This optional
-step runs them on the full index anyway, one at a time, from the cheapest to the most expensive.
+The data model is counted during the rdfization (model_counts.py), and VoID computed on a sample
+of the chunks (stage1), because these queries may need more memory or time than available on
+the whole data. This optional step runs them on the full index anyway, one at a time, from
+the cheapest to the most expensive.
 A query that fails is recorded and never stops the others.
 
 usage: exact_counts.py [--chunks N] [--void] [--no-server] [--summary]

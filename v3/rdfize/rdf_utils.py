@@ -48,12 +48,28 @@ def remove_accents(input_str):
 #-------------------------------------------------
 class TripleList:
 #-------------------------------------------------
+    # lines: the ttl text. The rest is what model_counts.ModelCounter needs to count the triples:
+    # spo: the triples added one by one; annotations: (concept, sentence) of each annotation
+    # added as a block, and annotation_example the first of these blocks
     def __init__(self):
         self.lines = list()
+        self.spo = list()
+        self.annotations = list()
+        self.annotation_example = None
     def append(self, s, p, o, punctuation="."):
         line = " ".join([s,p,o, punctuation, "\n"])
         self.lines.append(line)
+        if s: self.spo.append((s, p, o))   # no subject: an empty line
+    def append_annotation(self, block, publi_uri, cpt_IRI, part_uri):
+        # block: all the triples of the annotation, one per line, in the format of append().
+        # Every annotation must have the same ones, but for its nodes, concept, sentence and values
+        self.lines.append(block)
+        self.annotations.append((cpt_IRI, part_uri))
+        if self.annotation_example is None: self.annotation_example = (block, publi_uri, cpt_IRI, part_uri)
     def extend(self, triple_list):
         self.lines.extend(triple_list.lines)
+        self.spo.extend(triple_list.spo)
+        self.annotations.extend(triple_list.annotations)
+        if self.annotation_example is None: self.annotation_example = triple_list.annotation_example
 
 

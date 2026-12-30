@@ -51,7 +51,7 @@ import resources  # noqa: E402
 NAME = "sibils"
 # the image used for the benchmarks in README-fix-and-benchmarks.md
 DEFAULT_IMAGE = "docker.io/adfreiburg/qlever:commit-7f8b3be50d"
-# files generated from the stage1 index, so not part of it
+# files generated after the stage1 index, so not part of it
 DERIVED_FILES = {"ontology.ttl", "queries.ttl", "void-sibils.ttl"}
 # data_<collection>_<chunk>_<part>.ttl.gz, written by ../colls
 DATA_FILE = re.compile(r"data_([^_]+)_(.+)_(\d+)\.ttl\.gz")
@@ -568,9 +568,9 @@ def cmd_rollback(chunks):
 
 
 def cmd_insert(profile, files, chunks):
-    # Used to add ontology.ttl and queries.ttl, generated from the stage1 index, to the
-    # build server before the data model and VoID steps, which need them. This avoids a
-    # third index build. The update lives in the server's memory only: the final index
+    # Used to add ontology.ttl and queries.ttl, generated after the stage1 index, to the
+    # build server before the VoID step, which counts them too. This avoids a third index
+    # build. The update lives in the server's memory only: the final index
     # is built from the files.
     # One update per file, so that blank nodes keep their identity across the file.
     import rdflib

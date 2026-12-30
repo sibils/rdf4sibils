@@ -13,6 +13,7 @@ class PubliRdfizer:
         self.ns = ns
         self.tex: TermiExtraRegistry = TermiExtraRegistry(ns)
         self.publi = publi
+        self.triples = None   # TripleList of the publication, set by get_ttl_for_publi()
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -105,7 +106,7 @@ class PubliRdfizer:
     def append_annotation_triples(self, triples, publi_uri, part_uri, annot):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
         # The triples of an annotation of the sentence part_uri. Annotations are 90% of
-        # the triples: their lines are written as one block, same format as TripleList.append
+        # the triples: their lines are written as one block, see TripleList.append_annotation
         ns = self.ns
         annot_bn = getBlankNode()
         # the named entity found
@@ -119,7 +120,7 @@ class PubliRdfizer:
         start_pos = int(annot["start_index"]) # index of concept form in the sentence
         end_pos = start_pos + int(annot["concept_length"])
         oa, rdf_type = ns.oa, ns.rdf.type
-        triples.lines.append(
+        triples.append_annotation(
             f"{publi_uri} {ns.sibilo.hasAnnotation} {annot_bn} . \n"
             f"{annot_bn} {rdf_type} {ns.sibilo.NexAnnotation} . \n"
             f"{annot_bn} {oa.hasBody} {cpt_IRI} . \n"
@@ -130,7 +131,8 @@ class PubliRdfizer:
             f"{selector_bn} {rdf_type} {oa.TextPositionSelector} . \n"
             f"{selector_bn} {oa.start} {ns.xsd.integer(start_pos)} . \n"
             f"{selector_bn} {oa.end} {ns.xsd.integer(end_pos)} . \n"
-            f"{selector_bn} {oa.exact} {ns.xsd.string(annot['concept_form'])} . \n")
+            f"{selector_bn} {oa.exact} {ns.xsd.string(annot['concept_form'])} . \n",
+            publi_uri, cpt_IRI, part_uri)
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -10,6 +10,7 @@
   state/failed/<chunk>.json error of a failed chunk, retried on resume
   cited/<chunk>.json.gz     concepts cited by the publications of a chunk
   cited_concepts.json.gz    merge of cited/*, written on stop and at the end
+  model/<chunk>.json.gz     data model counts of the triples of a chunk, see ../rdfize/model_counts.py
   pmids/<chunk>.txt         pmc only: pmids rdfized, so that medline skips them
   logs/                     supervisor.log and one log per chunk
 The ttl files go to <out_root>/ttl/data_<coll>_<chunk>_<part>.ttl.gz
@@ -19,6 +20,7 @@ import gzip
 import json
 import os
 import sys
+import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rdfize"))
 from build_paths import colls_dir, ttl_dir  # noqa: E402
@@ -42,11 +44,13 @@ class CollPaths:
         self.failed = f"{self.state}/failed"
         self.cited = f"{self.root}/cited"
         self.cited_all = f"{self.root}/cited_concepts.json.gz"
+        self.cited_reset = f"{self.state}/cited_reset.json"   # done chunks whose concepts were reset
+        self.model = f"{self.root}/model"
         self.pmids = f"{self.root}/pmids"
         self.logs = f"{self.root}/logs"
 
     def make_dirs(self):
-        for d in [self.download, self.running, self.done, self.failed, self.cited, self.logs, self.ttl]:
+        for d in [self.download, self.running, self.done, self.failed, self.cited, self.model, self.logs, self.ttl]:
             os.makedirs(d, exist_ok=True)
         if self.coll == "pmc": os.makedirs(self.pmids, exist_ok=True)
 
@@ -55,6 +59,7 @@ class CollPaths:
     def chunk_failed(self, chunk): return f"{self.failed}/{chunk}.json"
     def chunk_running(self, chunk): return f"{self.running}/{chunk}.json"
     def chunk_cited(self, chunk): return f"{self.cited}/{chunk}.json.gz"
+    def chunk_model(self, chunk): return f"{self.model}/{chunk}.json.gz"
     def chunk_pmids(self, chunk): return f"{self.pmids}/{chunk}.txt"
     def chunk_log(self, chunk): return f"{self.logs}/{chunk}.log"
     def ttl_prefix(self, chunk): return f"{self.ttl}/data_{self.coll}_{chunk}_"
@@ -64,6 +69,12 @@ class CollPaths:
 
     def failed_chunks(self):
         return sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{self.failed}/*.json"))
+
+
+def chunk_names(paths):
+    """Names of the chunks of the run: those listed on the FTP server, the first N of a test build."""
+    names = sorted(read_json(paths.chunk_list, default={}))
+    return names[:paths.chunks] if paths.chunks else names
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -86,8 +97,8 @@ def read_json(path, default=None):
         with open(path) as f: return json.load(f)
     except FileNotFoundError:
         return default
-    except json.JSONDecodeError:
-        # a file being rewritten by another process: the caller retries later
+    except (json.JSONDecodeError, UnicodeDecodeError, EOFError, gzip.BadGzipFile, zlib.error):
+        # a damaged file, or one being rewritten by another process: the caller retries later
         return default
 
 
@@ -160,10 +171,15 @@ def load_cited(paths):
     for chunk in paths.done_chunks():
         if chunk in included: continue
         part = read_json(paths.chunk_cited(chunk), default=None)
-        if part is None: continue   # cited concepts reset since this chunk was done
+        if part is None: continue   # reset since this chunk was done, else see missing_cited
         merge_cited(cited, part)
         included.add(chunk)
     return cited, sorted(included)
+
+
+def missing_cited(paths, included):
+    """Done chunks whose cited concepts are lost, i.e. not reset on purpose."""
+    return sorted(set(paths.done_chunks()) - set(included) - set(read_json(paths.cited_reset, default=[])))
 
 
 def save_cited(paths, cited, chunks):

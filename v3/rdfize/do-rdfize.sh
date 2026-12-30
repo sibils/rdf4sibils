@@ -3,8 +3,9 @@
 # Builds SIBiLS RDF with QLever, in two stages:
 #   1. rdfize the publications and terminologies, check the ttl files, index a sample of the
 #      publications with all the terminologies (stage1) and start a build server on that index
-#   2. generate the ontology, example queries, data model and VoID against the build
-#      server, then index everything (final.new) and publish it on the public server
+#   2. generate the ontology and data model from the counts made during the rdfization, the
+#      example queries, and VoID from the build server, then index everything (final.new) and
+#      publish it on the public server
 #
 # usage: do-rdfize.sh local|test|prod [options]
 #   options is a comma-separated list, e.g. "chunks=4,processes=3,novoid":
@@ -13,11 +14,11 @@
 #                  ../serve/fastapi_service.sh start chunks=N), the full build is never touched
 #     processes=M  worker processes of the collection rdfization (default SIBILS_COLL_PROCESSES)
 #     sample=S     chunks of each collection indexed in stage1, spread over the collection
-#                  (default SIBILS_SAMPLE_CHUNKS, else 20; 0: all of them). The ontology's domains
-#                  and ranges, the data model and VoID are computed on this sample
+#                  (default SIBILS_SAMPLE_CHUNKS, else 20; 0: all of them). VoID is computed on this
+#                  sample
 #     from=STEP    start at a later step, after a failure, with the files of the previous run:
 #                    stage1   index stage1 and everything after (same as nodata)
-#                    derived  ontology, queries, data model, VoID, from the existing stage1 index
+#                    derived  ontology, queries, data model, VoID, with the existing stage1 index
 #                    final    index everything
 #                    publish  publish the index built in final.new
 #     nodata       reuse the ttl files of a previous run (collections and terminologies)
@@ -25,9 +26,9 @@
 #     nopublish    build final.new but leave the public server as it is
 #     keepstage1   keep the stage1 index (deleted by default to save disk space)
 #     nodocs       skip widoco and static pages
-#     exactcounts  at the end, try the exact counts of the data model on the full index and report
-#                  what fails and how long it takes, see exact_counts.py. The public server is down
-#                  meanwhile
+#     exactcounts  at the end, count the data model again with queries on the full index, to check
+#                  the counts of the rdfization, and report what fails and how long it takes, see
+#                  exact_counts.py. The public server is down meanwhile
 #
 # A full build pauses the public server of this host while it indexes (they don't fit in memory
 # together) and starts it again at the end, also after a failure; SIBILS_QLEVER_PAUSE_PUBLIC=0
@@ -146,7 +147,7 @@ $build BUILD_RDF ontology
 echo "$(date) - Generating RDF example queries file"
 $build BUILD_RDF queries
 
-# the data model reads class and property definitions, and VoID counts them too
+# VoID counts class and property definitions too
 echo "$(date) - Adding ontology and queries to the build server"
 $qlever insert build $ttldir/ontology.ttl $ttldir/queries.ttl $qopt
 
@@ -178,6 +179,8 @@ if has_option nopublish; then
 else
   echo "$(date) - Publishing the new index on the public server"
   $qlever publish $qopt
+  # datamodel.json and describe-model.json go online with the index they describe
+  $build PUBLISH_MODEL
 fi
 
 echo "$(date) - Writing the release information shown by /release-info"

@@ -13,13 +13,15 @@ class OntologyBuilder:
 #-------------------------------------------------
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-    def __init__(self, platform: ApiPlatform, ns: NamespaceRegistry, describe_ranges_and_domains=True):
+    def __init__(self, platform: ApiPlatform, ns: NamespaceRegistry, describe_ranges_and_domains=True, model=None):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
         # - - - - - - - - - - - - - - - - - - - - - - - - - - -         
         # load info from data_in used later by describe...() functions
         # - - - - - - - - - - - - - - - - - - - - - - - - - - -         
         self.platform = platform
+        # counts made during the rdfication (model_counts.ModelCounts), None: queries on the build server
+        self.property_uses = model.property_uses() if model else None
         self.ns = ns
         self.prefixes = list()
         for space in self.ns.namespaces: self.prefixes.append(space.getTtlPrefixDeclaration())
@@ -92,6 +94,31 @@ class OntologyBuilder:
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def get_domains_and_ranges(self, term):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        # ({class of the subjects: count}, {class or datatype of the objects: count}) of a property
+        # domains count triples, or distinct subjects when they come from the queries
+        if self.property_uses is not None:
+            pfx, name = term.iri.split(":", 1)
+            url = next(space.url for space in self.ns.namespaces if space.pfx == pfx)
+            _, domains, ranges = self.property_uses.get(url + name) or (0, {}, {})
+            by_count = lambda uses: sorted(uses.items(), key=lambda x: (-x[1], x[0] or ""))
+            return ({self.client.apply_prefixes(c): n for c, n in by_count(domains) if c},
+                    {self.client.apply_prefixes(c) if c else "rdfs:Resource": n for c, n in by_count(ranges)})
+        result = list()
+        for what, template in [("domains", self.domain_query_template), ("ranges", self.range_query_template)]:
+            log_it("DEBUG", "querying prop_name", term.iri, what)
+            response = self.client.run_query(template.replace("$prop", term.iri))
+            if not response.get("success"):
+                log_it("ERROR", response.get("error_type"))
+                log_it(response.get("error_msg"))
+                sys.exit(2)
+            result.append({self.client.apply_prefixes(row.get("value").get("value")): int(row.get("count").get("value"))
+                           for row in response.get("results").get("bindings")})
+        return tuple(result)
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     def describe_ranges_and_domains(self):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         self.build_class_tree()
@@ -100,19 +127,7 @@ class OntologyBuilder:
             term: Term = ns.sibilo.terms[term_id]
             if not term.isA(ns.rdf.Property): continue
             # gather domain classes
-            log_it("DEBUG", "querying prop_name", term.iri, "domains")
-            domain_dic = dict()
-            domain_query = self.domain_query_template.replace("$prop", term.iri)
-            response = self.client.run_query(domain_query)
-            if not response.get("success"):
-                log_it("ERROR", response.get("error_type"))
-                log_it(response.get("error_msg"))
-                sys.exit(2)
-            rows = response.get("results").get("bindings")
-            for row in rows:
-                value = self.client.apply_prefixes(row.get("value").get("value"))
-                count = int(row.get("count").get("value"))
-                domain_dic[value]=count
+            domain_dic, range_dic = self.get_domains_and_ranges(term)
 
             # simplify domain
             domain_set1 = set(domain_dic.keys())
@@ -128,20 +143,6 @@ class OntologyBuilder:
             #     print("simplified :", domain_set)
             #     print("original   :", domain_set1)
 
-            # gather range datatypes / classes
-            log_it("DEBUG", "querying prop_name", term.iri, "ranges")
-            range_dic = dict()
-            range_query = self.range_query_template.replace("$prop", term.iri)
-            response = self.client.run_query(range_query)
-            if not response.get("success"):
-                log_it("ERROR", response.get("error_type"))
-                log_it(response.get("error_msg"))
-                sys.exit(2)
-            rows = response.get("results").get("bindings")
-            for row in rows:
-                value = self.client.apply_prefixes(row.get("value").get("value"))
-                count = int(row.get("count").get("value"))
-                range_dic[value]=count
             # ttl comment about domain classes found in data
             domain_comments = list()
             tmp = list()

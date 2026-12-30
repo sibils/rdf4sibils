@@ -1,9 +1,11 @@
 import os
+import re
 import sys
 import datetime
 from optparse import OptionParser
 import json
 from SPARQLWrapper import SPARQLWrapper, JSON
+from model_counts import Triples, RDF_TYPE
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -190,17 +192,22 @@ class DataModelBuilder:
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     def load_prefixes(self):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        for pfx, url in self.prefix_rows():
+            self.pfx2url[pfx] = url
+            self.url2pfx[url] = pfx
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    # The methods *_rows give the content of the data: here with queries,
+    # in CountedModelBuilder from the counts made during the rdfication
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def prefix_rows(self):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         response = self.client.run_query(self.prefix_query)
         if not response.get("success"):
             log_it(f"ERROR while running query for getting prefixes", response.get("error_type"))
             log_it(response.get("error_msg"))
             sys.exit(2)
-        rows = response.get("results").get("bindings")
-        for row in rows:            
-            pfx = self.get_short_IRI(row["pfx"]["value"])
-            url = self.get_short_IRI(row["url"]["value"])
-            self.pfx2url[pfx] = url
-            self.url2pfx[url] = pfx
+        return [(row["pfx"]["value"], row["url"]["value"]) for row in response.get("results").get("bindings")]
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     def load_use_for_prop_entities(self, entities):
@@ -210,22 +217,27 @@ class DataModelBuilder:
             if entity["tag"] != "prop" : continue
             #print("entity_key:",entity_key)
             long_IRI = self.get_long_IRI(entity_key)
-            log_it("INFO", f"querying for usage of {entity_key}")
-            for tag, template in self.prop_use_queries.items():
-                query = template.replace("$prop_long_IRI", long_IRI)
-                response = self.client.run_query(query)
-                if not response.get("success"):
-                    log_it(f"ERROR while running query for usage of entitites prop", response.get("error_type"))
-                    log_it(response.get("error_msg"))
-                    sys.exit(2)
-                rows = response.get("results").get("bindings")
-                for row in rows:
-                    node_type = self.get_type_short_IRI(row["node_type"]["value"]) if tag != "count" else "xsd:integer"
-                    count = row["triple_count"]["value"]
+            for tag in self.prop_use_queries:
+                for node_type, count in self.prop_use_rows(long_IRI, tag):
+                    node_type = self.get_type_short_IRI(node_type) if tag != "count" else "xsd:integer"
                     if int(count) == 0: continue
                     if tag == "count": entities[entity_key]["count"] = int(count)
                     statement = " | ".join([entity_key, tag, node_type, count])
                     entities[entity_key]["usage"].append(statement)
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def prop_use_rows(self, prop_IRI, tag):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        # (type of the node, number of triples)
+        log_it("INFO", f"querying for usage of {prop_IRI}, {tag}")
+        response = self.client.run_query(self.prop_use_queries[tag].replace("$prop_long_IRI", prop_IRI))
+        if not response.get("success"):
+            log_it(f"ERROR while running query for usage of entitites prop", response.get("error_type"))
+            log_it(response.get("error_msg"))
+            sys.exit(2)
+        return [(row["node_type"]["value"] if tag != "count" else None, row["triple_count"]["value"])
+                for row in response.get("results").get("bindings")]
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -235,22 +247,28 @@ class DataModelBuilder:
             entity = entities[entity_key]
             if entity["tag"] != "class" : continue
             long_IRI = self.get_long_IRI(entity_key)
-            log_it("INFO", f"querying for usage of {entity_key}")
-            prop_rows = self.run_class_use_query(self.class_prop_query.replace("$class_long_IRI", long_IRI))
-            for prop_row in prop_rows:
-                prop_IRI = prop_row["property"]["value"]
-                query = self.class_use_query.replace("$class_long_IRI", long_IRI).replace("$prop_long_IRI", prop_IRI)
-                for row in self.run_class_use_query(query):
-                    count = row["triple_count"]["value"]
-                    subj = entity_key
-                    prop = self.get_short_IRI(prop_IRI)
-                    obj = self.get_type_short_IRI(row["node_type"]["value"])
-                    if prop == "rdf:type" and subj == entity_key: entities[subj]["count"] = int(count)
+            for prop_IRI, node_type, count in self.class_use_rows(long_IRI):
+                subj = entity_key
+                prop = self.get_short_IRI(prop_IRI)
+                obj = self.get_type_short_IRI(node_type)
+                if prop == "rdf:type" and subj == entity_key: entities[subj]["count"] = int(count)
+                statement = " | ".join([subj, prop, obj, count])
+                entities[subj]["usage"].append(statement)
+                if obj in entities:
                     statement = " | ".join([subj, prop, obj, count])
-                    entities[subj]["usage"].append(statement)
-                    if obj in entities:
-                        statement = " | ".join([subj, prop, obj, count])
-                        entities[obj]["usage"].append(statement)
+                    entities[obj]["usage"].append(statement)
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def class_use_rows(self, class_IRI):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        # (property, type of the objects, number of triples)
+        log_it("INFO", f"querying for usage of {class_IRI}")
+        for prop_row in self.run_class_use_query(self.class_prop_query.replace("$class_long_IRI", class_IRI)):
+            prop_IRI = prop_row["property"]["value"]
+            query = self.class_use_query.replace("$class_long_IRI", class_IRI).replace("$prop_long_IRI", prop_IRI)
+            for row in self.run_class_use_query(query):
+                yield prop_IRI, row["node_type"]["value"], row["triple_count"]["value"]
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
@@ -267,17 +285,9 @@ class DataModelBuilder:
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     def load_def_for_entities(self, query, tag, entities):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-        response = self.client.run_query(query)
-        if not response.get("success"):
-            log_it(f"ERROR while running query for definition of entities {tag}", response.get("error_type"))
-            log_it(response.get("error_msg"))
-            sys.exit(2)
-        rows = response.get("results").get("bindings")
         relations = list()
-        for row in rows:            
-            subj = self.get_short_IRI(row["subj"]["value"])
-            prop = self.get_short_IRI(row["prop"]["value"])
-            obj = self.get_short_IRI(row["obj"]["value"])
+        for subj, prop, obj in self.definition_rows(query, tag):
+            subj, prop, obj = self.get_short_IRI(subj), self.get_short_IRI(prop), self.get_short_IRI(obj)
             relations.append( { "subj": subj, "prop": prop, "obj": obj } )
             if subj not in entities: entities[subj] = { "tag": tag , "count": 0, "definition": list(), "usage" : list() }
         for rel in relations:
@@ -292,7 +302,19 @@ class DataModelBuilder:
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-    def retrieve_and_save_model(self, jsonfile, note=""):
+    def definition_rows(self, query, tag):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        # the triples whose subject is a class (tag "class") or a property (tag "prop") of the ontology
+        response = self.client.run_query(query)
+        if not response.get("success"):
+            log_it(f"ERROR while running query for definition of entities {tag}", response.get("error_type"))
+            log_it(response.get("error_msg"))
+            sys.exit(2)
+        return [(row["subj"]["value"], row["prop"]["value"], row["obj"]["value"]) for row in response.get("results").get("bindings")]
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def retrieve_and_save_model(self, jsonfile, note="", complete=True):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         entities = dict()
 
@@ -305,8 +327,9 @@ class DataModelBuilder:
         data = dict()
         data["entities"] = entities
         data["pfx2url"] = self.pfx2url
-        # says when the counts don't cover the whole data
+        # says what the counts cover; complete is False while the rdfication isn't finished
         if note: data["counts_from"] = note
+        data["complete"] = complete
         f_out = open(jsonfile, "w", encoding="utf-8")
         json.dump(data, f_out, indent=2, ensure_ascii=False)
         f_out.close()
@@ -326,6 +349,19 @@ class DataModelBuilder:
     def retrieve_and_save_describe_model(self, jsonfile):
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         t0 = datetime.datetime.now()
+        bindings = self.describe_model_rows()
+        bindings.sort(key=lambda b: (b["subject_class"]["value"], b["property"]["value"], b["object_type"]["value"]))
+        data = {"head": {"vars": ["subject_class", "property", "object_type", "triple_count"]},
+                "results": {"bindings": bindings}}
+        with open(jsonfile, "w", encoding="utf-8") as f_out:
+            json.dump(data, f_out, ensure_ascii=False)
+        nb_classes = len({b["subject_class"]["value"] for b in bindings})
+        log_it("INFO", f"saved {len(bindings)} /describe/model rows for {nb_classes} classes in {jsonfile}", duration_since=t0)
+
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def describe_model_rows(self):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
         bindings = list()
         classes = self.run_class_use_query(self.data_class_query)
         for class_row in classes:
@@ -343,12 +379,80 @@ class DataModelBuilder:
                         "object_type": row["node_type"],
                         "triple_count": {"type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#integer",
                                          "value": row["triple_count"]["value"]}})
-        bindings.sort(key=lambda b: (b["subject_class"]["value"], b["property"]["value"], b["object_type"]["value"]))
-        data = {"head": {"vars": ["subject_class", "property", "object_type", "triple_count"]},
-                "results": {"bindings": bindings}}
-        with open(jsonfile, "w", encoding="utf-8") as f_out:
-            json.dump(data, f_out, ensure_ascii=False)
-        log_it("INFO", f"saved {len(bindings)} /describe/model rows for {len(classes)} classes in {jsonfile}", duration_since=t0)
+        return bindings
+
+
+#-------------------------------------------------
+class CountedModelBuilder(DataModelBuilder):
+#-------------------------------------------------
+    """The same files from the counts made during the rdfication (model_counts.py), without any query."""
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def __init__(self, ns, model, ontology_file):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        # model: ModelCounts, with the counts of the ontology
+        super().__init__(sparql_service="http://no-query")
+        self.client = None
+        self.ns = ns
+        self.class_uses, self.property_uses = model.class_uses(), model.property_uses()
+        self.definitions = list(Triples([ontology_file]))
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def prefix_rows(self):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        return [(space.pfx, space.url) for space in self.ns.namespaces]
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def definition_rows(self, query, tag):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        # same conditions as class_def_query and prop_def_query
+        owl, rdfs = "http://www.w3.org/2002/07/owl#", "http://www.w3.org/2000/01/rdf-schema#"
+        if tag == "class": kinds, not_in = {owl + "Class"}, (owl, "_:")
+        else: kinds, not_in = {RDF_TYPE[:-4] + "Property"} | {owl + k + "Property" for k in ("Datatype", "Object", "Annotation", "Ontology")}, (owl, rdfs)
+        subjects = {s for s, p, o in self.definitions if p == RDF_TYPE and o in kinds and not s.startswith(not_in)}
+        # sorted without regard to case, as QLever does
+        return sorted({(s, p, literal_value(o)) for s, p, o in self.definitions if s in subjects},
+                      key=lambda t: [x.lower() for x in t] + list(t))
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def prop_use_rows(self, prop_IRI, tag):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        count, domains, ranges = self.property_uses.get(prop_IRI) or (0, {}, {})
+        if tag == "count": return [(None, str(count))]
+        return self.typed(domains if tag == "domain" else ranges)
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def class_use_rows(self, class_IRI):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        for prop_IRI, uses in sorted(self.class_uses.get(class_IRI, {}).items()):
+            for node_type, count in self.typed(uses): yield prop_IRI, node_type, count
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def typed(self, uses):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        # a node without a class is reported as an IRI, as in the queries
+        return sorted((node_type or "http://www.w3.org/2001/XMLSchema#anyURI", str(n)) for node_type, n in uses.items())
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    def describe_model_rows(self):
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        uri = lambda iri: {"type": "uri", "value": iri}
+        return [{"subject_class": uri(cls), "property": uri(prop),
+                 "object_type": uri(node_type) if node_type else {"type": "literal", "value": "IRI"},
+                 "triple_count": {"type": "literal", "datatype": "http://www.w3.org/2001/XMLSchema#integer", "value": str(n)}}
+                for cls, props in self.class_uses.items() for prop, uses in props.items() for node_type, n in uses.items()]
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+def literal_value(o):
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    # the value of an N-Triples literal, any other node as it is
+    if o[0] != '"': return o
+    special = {"n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f"}
+    def char(m):
+        e = m.group(1)
+        return chr(int(e[1:], 16)) if e[0] in "uU" else special.get(e, e)
+    return re.sub(r"\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)", char, o[1:o.rfind('"')])
 
 
 

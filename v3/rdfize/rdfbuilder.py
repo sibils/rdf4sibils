@@ -2,7 +2,9 @@ import sys
 import os
 import json
 import requests
+import shutil
 import subprocess
+import tempfile
 from optparse import OptionParser
 from ApiCommon import log_it
 from api_platform import ApiPlatform
@@ -12,10 +14,11 @@ from term_rdfizer import TermRdfizer
 from rdf_utils import TripleList
 from ontology_builder import OntologyBuilder
 from queries_utils import QueryFileReader, Query
-from datamodel_builder import DataModelBuilder
+from datamodel_builder import DataModelBuilder, CountedModelBuilder
+from model_counts import has_model_counts, merge_model_counts
 from build_paths import out_root, ttl_dir, static_dir, widoco_dir, check_chunks, sample_note, SIBILS_GRAPH
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "colls"))
-from state import CollPaths, load_cited, merge_cited  # noqa: E402
+from state import CollPaths, load_cited, merge_cited, missing_cited  # noqa: E402
 import coll_config  # noqa: E402
 
 
@@ -68,8 +71,13 @@ class RdfBuilder:
                 log_it(f"WARNING, no rdfized chunk for {coll} in {paths.root}")
                 continue
             cited, included = load_cited(paths)
-            missing = len(done) - len(included)
-            if missing: log_it(f"WARNING, cited concepts of {missing} done {coll} chunk(s) are missing (reset-cited-concepts?)")
+            reset = len(done) - len(included)
+            missing = missing_cited(paths, included)
+            if missing:
+                # their concepts would be cited but not described
+                sys.exit(f"ERROR, no readable cited concepts for {len(missing)} done {coll} chunk(s): {', '.join(missing[:20])}"
+                         f"{' ...' if len(missing) > 20 else ''}\nDelete their record {paths.done}/<chunk>.json, then resume {coll} to redo them")
+            if reset: log_it(f"WARNING, the cited concepts of {reset} done {coll} chunk(s) were reset (reset-cited-concepts)")
             merge_cited(terminologies, cited)
             log_it(f"INFO, cited concepts of {coll}: {len(cited)} terminologies, {len(included)} chunks")
         for term_id in sorted(terminologies):
@@ -184,24 +192,70 @@ class RdfBuilder:
 
 
     # - - - - - - - - - - - - - - - - - - - - 
-    def write_ttl_for_ontology(self, describe_ranges_and_domains=True):
+    def write_ttl_for_ontology(self, describe_ranges_and_domains=True, onto_ttl_file=None):
     # - - - - - - - - - - - - - - - - - - - - 
+        # domains and ranges: from the counts of the rdfication, else with queries on the build server
+        model = merge_model_counts(self.ns, self.chunks) if describe_ranges_and_domains and has_model_counts(self.chunks) else None
         platform = self.ns.platform
-        ob = OntologyBuilder(platform, self.ns, describe_ranges_and_domains=describe_ranges_and_domains)
+        ob = OntologyBuilder(platform, self.ns, describe_ranges_and_domains=describe_ranges_and_domains, model=model)
         onto_lines = ob.get_onto_pretty_ttl_lines("dev version")
-        onto_ttl_file = "/".join([self.ttldir, "ontology.ttl"])
+        onto_ttl_file = onto_ttl_file or "/".join([self.ttldir, "ontology.ttl"])
         stream=open(onto_ttl_file, "w")
         stream.write(self.get_ttl_prefixes())
-        note = sample_note(self.chunks)
+        if model: note = "" if model.complete() else model.note()
+        else: note = sample_note(self.chunks)
         if note and describe_ranges_and_domains: stream.write(f"# {note}\n\n")
         stream.write("\n".join(onto_lines))
         stream.close()
 
 
     # - - - - - - - - - - - - - - - - - - - - 
-    def write_ttl_gz_files_for_model(self):
+    def write_model_files(self):
     # - - - - - - - - - - - - - - - - - - - - 
-        pass
+        # datamodel.json and describe-model.json, in the output directory: publish_model_files()
+        # puts them online with the index they describe.
+        # With the counts of the rdfication, this can be run at any time during it.
+        fileout = self.outdir + "/datamodel.json"
+        describe_out = self.outdir + "/describe-model.json"
+        log_it("INFO:", f"serializing SIBiLS RDF data model to: {fileout}")
+        if has_model_counts(self.chunks):
+            model = merge_model_counts(self.ns, self.chunks)
+            with tempfile.TemporaryDirectory() as tmp:
+                onto_ttl_file = self.ttldir + "/ontology.ttl"
+                if not os.path.exists(onto_ttl_file):
+                    log_it("INFO", "no ontology.ttl yet, using one without domains and ranges")
+                    onto_ttl_file = tmp + "/ontology.ttl"
+                    self.write_ttl_for_ontology(describe_ranges_and_domains=False, onto_ttl_file=onto_ttl_file)
+                queries_file = self.ttldir + "/queries.ttl"
+                model.add_ontology([onto_ttl_file] + ([queries_file] if os.path.exists(queries_file) else []))
+                builder = CountedModelBuilder(self.ns, model, onto_ttl_file)
+            note, complete = model.note(), model.complete()
+            log_it("INFO", note)
+        else:
+            log_it("WARNING", "these collections were rdfized without data model counts: querying the build server")
+            builder = DataModelBuilder(self.ns.platform.get_builder_sparql_service_IRI())
+            note, complete = sample_note(self.chunks), True
+        builder.retrieve_and_save_model(fileout, note, complete)
+        builder.retrieve_and_save_describe_model(describe_out)   # served by /describe/model
+        log_it("INFO:", f"serialized SIBiLS RDF data model to: {fileout}")
+
+    # - - - - - - - - - - - - - - - - - - - - 
+    def publish_model_files(self):
+    # - - - - - - - - - - - - - - - - - - - - 
+        names = ["datamodel.json", "describe-model.json"]
+        absent = [n for n in names if not os.path.exists(f"{self.outdir}/{n}")]
+        if absent:
+            log_it("WARNING", f"no {' and '.join(absent)} in {self.outdir}, the published data model isn't changed; run rdfbuilder.py MODEL")
+            return
+        with open(f"{self.outdir}/datamodel.json", encoding="utf-8") as f: data = json.load(f)
+        if not data.get("complete"):
+            sys.exit(f"ERROR, the data model isn't published, it doesn't cover all the chunks: {data.get('counts_from')}")
+        os.makedirs(static_dir(self.chunks), exist_ok=True)
+        for n in names:
+            target = f"{static_dir(self.chunks)}/{n}"
+            shutil.copyfile(f"{self.outdir}/{n}", target + ".tmp")
+            os.replace(target + ".tmp", target)
+        log_it("INFO", f"published {' and '.join(names)} in {static_dir(self.chunks)}")
 
     # - - - - - - - - - - - - - - - - - - - - 
     def write_ttl_file_for_void(self):
@@ -290,10 +344,10 @@ if __name__ == '__main__':
         sys.exit("Invalid --platform option, expected local, test, or prod")
 
     # loading into the store is done by ../qlever/qlever_service.py, see do-rdfize.sh
-    usage = "Invalid arg1, expected BUILD_RDF, MODEL, STATIC_PAGES" 
+    usage = "Invalid arg1, expected BUILD_RDF, MODEL, PUBLISH_MODEL, STATIC_PAGES" 
     if len(args) < 1: sys.exit(usage)
 
-    if args[0] not in [ "BUILD_RDF", "MODEL", "STATIC_PAGES" ]: 
+    if args[0] not in [ "BUILD_RDF", "MODEL", "PUBLISH_MODEL", "STATIC_PAGES" ]: 
         sys.exit(usage)
 
 
@@ -325,19 +379,14 @@ if __name__ == '__main__':
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     elif args[0]=="MODEL":
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-        #
-        # create json file containing sibils RDF data model
-        #
-        # a test build (chunks=N) writes to its own static dir, not the one of the full build
-        os.makedirs(static_dir(chunks), exist_ok=True)
-        fileout = static_dir(chunks) + "/datamodel.json"
-        log_it("INFO:", f"serializing SIBiLS RDF data model to: {fileout}")        
-        platform = ApiPlatform(platform_key)
-        builder = DataModelBuilder(platform.get_builder_sparql_service_IRI())
-        builder.retrieve_and_save_model(fileout, sample_note(chunks))
-        log_it("INFO:", f"serialized SIBiLS RDF data model to: {fileout}")
-        # served by /describe/model
-        builder.retrieve_and_save_describe_model(os.path.join(os.path.dirname(fileout), "describe-model.json"))
+        # json files containing sibils RDF data model
+        RdfBuilder(NamespaceRegistry(ApiPlatform(platform_key)), chunks).write_model_files()
+
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    elif args[0]=="PUBLISH_MODEL":
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+        # a test build (chunks=N) has its own static dir, not the one of the full build
+        RdfBuilder(NamespaceRegistry(ApiPlatform(platform_key)), chunks).publish_model_files()
 
 
     # - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
