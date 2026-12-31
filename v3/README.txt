@@ -30,7 +30,7 @@ python ./qlever/qlever_service.py index-status
 
 After a failure, run the command of 3. again without the reset: done chunks are kept. To skip the
 steps already done, add from=stage1, from=derived, from=final or from=publish (see step 4).
-"test" is the platform used on rdfizer (PLATFORM_KEY in its config).
+"test" is the platform of an index served on rdfizer, see "Platform" in step 4 before changing it.
 
 What is computed when:
 - data model and the ontology's domains and ranges: counted during the rdfization, on all the data
@@ -82,7 +82,8 @@ python ./rdfize/generate_grant_terminology.py
 # index everything (final.new) and publish it on the public QLever server, with the data model
 # generate widoco ontology documentation and static resources for fastapi
 
-Script usage: ./rdfize/do-rdfize.sh prod|test|local [options]
+Script usage: ./rdfize/do-rdfize.sh <platform> [options]
+  platform: local, test or prod, see "Platform" below
   options, comma-separated:
     chunks=N     test build on the first N chunks of each collection, see below
     processes=M  worker processes of the collection rdfization
@@ -104,12 +105,36 @@ downloads in the build's static directory: ./serve/static for a full build.
 ./rdfize/release_info.py writes release-info.json there, shown by /release-info: date of the index
 (also used as version), publications and triples of the build.
 
-./rdfize/do-rdfize.sh prod
+./rdfize/do-rdfize.sh <platform>
 
 Before the first build: ./void-generator/build.sh (see VoID below).
 Inputs: the FTP server (SIBILS_FTP_SERVER), ./out/terminologies and ./out/pmids.
 Outputs: SIBILS_OUT_DIR (default ./out). Python: SIBILS_PYTHON in ./config/<hostname>.config,
 packages in ./requirements.txt.
+
+# Platform
+
+It sets the public address of the SPARQL service (public_sparql_IRI in ./rdfize/api_platform.py).
+Choose it for the host that will serve the index, not for the one that builds it:
+  local   http://localhost/sparql
+  test    http://rdfizer.lan.text-analytics.ch/sparql
+  prod    https://sparql.sibils.org/sparql
+SIBILS_PUBLIC_SPARQL_URL, when set, replaces this address (used on lin-202).
+The IRIs of the data are the same on every platform.
+
+The address is written by the build (platform given to do-rdfize.sh) in:
+- ontology.ttl       link to the SPARQL endpoint in the abstract; the version text also ends with
+                     the platform name
+- queries.ttl        schema:target of the example queries
+- void-sibils.ttl    service, endpoint and default dataset
+- their copies in the static directory (downloads/), and the widoco documentation (sparql/doc/),
+  shown by /rdf-ontology
+The three ttl files are also in the index: choose the platform before the build.
+
+It is written by FastAPI at each request (PLATFORM_KEY in ./config/<hostname>.config; restart
+FastAPI after a change) in:
+- /sparql-editor     the server that receives the queries of the editor
+- /sparql-service    the address shown and the code examples
 
 # Test builds, for development
 
@@ -168,11 +193,11 @@ without any query (./rdfize/model_counts.py). Each chunk has its counts in
 collections/<coll>/model/<chunk>.json.gz, checked against the number of triples of its ttl files.
 They are merged at the ontology step in <out>/model_counts.json.gz.
 - To see the data model at any time, even during the rdfization (from ./rdfize):
-    python rdfbuilder.py --platform=prod MODEL
+    python rdfbuilder.py --platform=<platform> MODEL
   It writes both json files in <out>; "counts_from" tells how many chunks they cover, and
   "complete" is false until all of them are done and the terminologies rdfized.
 - They go to the static directory only once complete, just after the new index is published:
-    python rdfbuilder.py --platform=prod PUBLISH_MODEL
+    python rdfbuilder.py --platform=<platform> PUBLISH_MODEL
 - If the counts of a done chunk are lost, these steps stop and name the chunk to redo. Collections
   rdfized before these counts existed still use the queries on the stage1 sample.
 - A triple repeated within a publication is counted once, as in QLever; one repeated in two
