@@ -4,6 +4,40 @@
 
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# Quick start - full build + serve (on rdfizer, from this directory)
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+# python and settings of the host; the qlever command must be in the PATH too (~/.local/bin)
+source config/$(hostname).config; export PATH=$(dirname $SIBILS_PYTHON):$HOME/.local/bin:$PATH
+
+# 1. inputs: cited pmids and terminologies (details in steps 1 and 4)
+./pmid_queries/get-all-pmids.sh
+./rdfize/get_terminologies.sh local
+python ./rdfize/generate_grant_terminology.py
+
+# 2. for a new release only: delete the ttl files and counts of the previous one, otherwise its
+#    chunks are considered as done and are not rdfized again. The index being served is not touched
+python ./colls/colls.py pmc reset
+python ./colls/colls.py medline reset
+
+# 3. full build, about 2 days; publishes the new index on the public QLever server at the end
+nohup ./rdfize/do-rdfize.sh test > out/build.log 2>&1 &
+python ./colls/colls.py pmc status                    # then medline status
+python ./qlever/qlever_service.py index-status
+
+# 4. web pages (the public QLever server is already started by the build)
+./serve/fastapi_service.sh stop; ./serve/fastapi_service.sh start
+
+After a failure, run the command of 3. again without the reset: done chunks are kept. To skip the
+steps already done, add from=stage1, from=derived, from=final or from=publish (see step 4).
+"test" is the platform used on rdfizer (PLATFORM_KEY in its config).
+
+What is computed when:
+- data model and the ontology's domains and ranges: counted during the rdfization, on all the data
+- VoID: queries on a sample only (20 chunks per collection, see sample=S), before the full index
+
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # Step 1 - Collect pmids relevant for SIB resources
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -41,23 +75,27 @@ python ./rdfize/generate_grant_terminology.py
 
 # rdfize the publications of pmc then medline (../colls/colls.py, resumable, see below)
 # build RDF files for terminologies and the concepts cited by these publications
-# check them (validate_ttl.py), index them with QLever (stage1) and start a build server
-# generate the ontology, example queries, datamodel.json, describe-model.json and VoID
-# index everything (final.new) and publish it on the public QLever server
+# (the data model is counted during the rdfization of the publications)
+# check them (validate_ttl.py), index a sample with QLever (stage1) and start a build server
+# generate the ontology, datamodel.json and describe-model.json from the counts, the example
+# queries, and VoID with queries on the sample
+# index everything (final.new) and publish it on the public QLever server, with the data model
 # generate widoco ontology documentation and static resources for fastapi
 
 Script usage: ./rdfize/do-rdfize.sh prod|test|local [options]
   options, comma-separated:
     chunks=N     test build on the first N chunks of each collection, see below
     processes=M  worker processes of the collection rdfization
-    sample=S     chunks of each collection indexed in stage1 (default SIBILS_SAMPLE_CHUNKS or 20, 0: all)
+    sample=S     chunks of each collection indexed in stage1, used for VoID only
+                 (default SIBILS_SAMPLE_CHUNKS or 20, 0: all)
     from=STEP    restart at stage1, derived, final or publish, after a failure
     nodata       reuse the ttl files of a previous run (same as from=stage1)
     novoid       reuse the existing void-sibils.ttl
     nopublish    build the final index but leave the public server as it is
     keepstage1   keep the stage1 index
     nodocs       skip widoco and static pages
-    exactcounts  at the end, try the exact data model counts on the full index (see below)
+    exactcounts  at the end, check the data model counts with queries on the full index: not needed
+                 for a build, about 35 h with the public server down (see below)
 
 Widoco (./widoco/doit-sibils.sh) reads ontology.ttl, citing-sources.ttl and terminologies.ttl
 of the build's ttl directory and works in <out>/widoco; the jar is SIBILS_WIDOCO_JAR (default
@@ -87,7 +125,7 @@ and without chunks=N to go back to ./serve/static.
 
 # Collections
 
-./colls/colls.py <pmc|medline> start|resume|run|stop|status|reset [options]  (--help for all)
+python ./colls/colls.py <pmc|medline> start|resume|run|stop|status|reset [options]  (--help for all)
 
 Each chunk (bib, sen and ana files on FTP, ~5,000 pmc or 30,000 medline publications) is
 handled by one worker process: download, publications streamed and rdfized in memory,
@@ -97,11 +135,11 @@ number is padded with zeros, which makes the QLever index smaller. A stopped or
 crashed run resumes where it was: done chunks are skipped, failed and unfinished ones redone.
 A chunk whose worker is killed, or makes no progress for SIBILS_COLL_TIMEOUT seconds (default
 1800), is tried again once, then counted as failed.
-  ./colls/colls.py pmc start processes=7        in the background
-  ./colls/colls.py pmc status [watch]           %, speed (publis/s, triples/s), memory, ETA
-  ./colls/colls.py pmc stop [now]               after the chunks in progress, or at once
-  ./colls/colls.py pmc resume
-  ./colls/colls.py pmc reset                    deletes the run and its ttl files
+  python ./colls/colls.py pmc start processes=7        in the background
+  python ./colls/colls.py pmc status [watch]           %, speed (publis/s, triples/s), memory, ETA
+  python ./colls/colls.py pmc stop [now]               after the chunks in progress, or at once
+  python ./colls/colls.py pmc resume
+  python ./colls/colls.py pmc reset                    deletes the run and its ttl files
 Run pmc before medline: medline skips the publications found in pmc.
 Cited concepts are kept per chunk and merged in collections/<coll>/cited_concepts.json.gz,
 which BUILD_RDF terminology reads; it stops if those of a done chunk are lost. Files: see ./colls/state.py. Settings: ./colls/coll_config.py
@@ -109,12 +147,12 @@ and ./config/<hostname>.config. Baseline only: r1/updates and deletions are not 
 
 # QLever
 
-./qlever/qlever_service.py (run with --help) wraps the qlever CLI and docker:
+python ./qlever/qlever_service.py (run with --help) wraps the qlever CLI and docker:
   index stage1|final, index-status, start|stop build|public|counts, pause|resume public, insert,
   publish, rollback, status, clean
 Settings: SIBILS_QLEVER_* in ./config/<hostname>.config, documented in the script. Memory, threads
 and timeouts are sized from the host when unset, separately for the index build and for each server:
-./rdfize/resources.py prints and documents them.
+python ./rdfize/resources.py prints and documents them.
 - build server: port 7020, long timeout, only up during do-rdfize.sh
 - public server: port 7019, 300 s timeout (30 min on rdfizer, see config/rdfizer.config), behind nginx (./nginx/nginx-rdf4sibils-qlever.conf)
 - indexes in ./out/qlever (or SIBILS_QLEVER_DIR): stage1, final.new, final, final.old.
@@ -147,7 +185,7 @@ needs them, and the final index is built from all the files: the full data is in
 When the sample isn't the whole data, void-sibils.ttl says that its counts come from a sample. A
 class or property absent from the sample is missing in it.
 
-Exact counts with queries (optional, to check the counts above): ./rdfize/exact_counts.py [--chunks N] [--void], or the exactcounts
+Exact counts with queries (optional, to check the counts above): python ./rdfize/exact_counts.py [--chunks N] [--void], or the exactcounts
 option, runs the data model queries on the full index, from the cheapest to the most expensive.
 It reports which ones fail, their time and memory, and the classes and properties that the
 sample missed. Results in <out>/exact-counts; the published files aren't changed. The public
@@ -197,4 +235,4 @@ v2 and the Cellosaurus VoID still use ../../sibils-void-generator, left unchange
 ./serve/fastapi_service.sh start
 
 # the public QLever server is normally already started after step 4
-./qlever/qlever_service.py start public
+python ./qlever/qlever_service.py start public
